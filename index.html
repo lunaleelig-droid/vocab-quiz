@@ -968,6 +968,84 @@ button {
   font-weight: 700;
 }
 .import-confirm button.solid { background: var(--primary); color: #FFF; }
+/* SRS: segmented toggles, Anki grade buttons, repeat badge, 30-day summary */
+.seg-control {
+  display: inline-flex;
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.seg-btn.on {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-sm);
+}
+.srs-summary {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 8px 0 12px;
+  line-height: 1.4;
+}
+.srs-summary.in-hero { margin: 10px 0 0; }
+.rep-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rep-badge.retry { background: var(--bad-soft); color: var(--bad); }
+.face-top-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.anki-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.anki-btn {
+  min-height: 60px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-weight: 800;
+  font-size: 14px;
+  border: 1.5px solid transparent;
+  transition: transform 0.1s ease;
+}
+.anki-btn:active { transform: scale(0.96); }
+.anki-btn .a-sub { font-size: 11px; font-weight: 700; opacity: 0.85; white-space: nowrap; }
+.anki-btn.again { background: var(--bad-soft); color: var(--bad); border-color: rgba(229,72,77,0.3); }
+.anki-btn.hard { background: var(--amber-soft); color: var(--amber); border-color: rgba(240,154,18,0.3); }
+.anki-btn.good { background: var(--good); color: #FFF; }
+.anki-btn.easy { background: var(--primary-soft); color: var(--primary); border-color: rgba(59,91,255,0.3); }
+.rep-note { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; }
+.flip-hint-box {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
 /* Inline SVG sprite (hidden) */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .hidden { display: none !important; }
@@ -1145,6 +1223,7 @@ button {
     safeDel("deck:" + id);
     safeDel("status:" + id);
     safeDel("bestMatch:" + id);
+    safeDel("srs:" + id);
   }
 
   function getStatusMap(deckId) {
@@ -1182,6 +1261,155 @@ button {
     }
     s.sessions += 1;
     safeSet("global_stats", s);
+  }
+
+  // === Spaced repetition (AnkiWeb / SM-2 style) with a 30-day (one month) cap ===
+  // Stored per deck at localStorage "srs:<deckId>" → { wordId: card }
+  // card = { status, ease, intervalDays, dueAt, reps, lapses, extraReps, lastStudiedAt }
+  const DAY_MS = 86400000;
+  const SRS_MAX_INTERVAL = 30;   // 한 달(30일) 상한
+  const SRS_MIN_EASE = 1.3;
+  const SRS_STEPS = [1, 3, 7, 14, 30]; // 알맞음(Good) 진행 간격: 1일 → 3일 → 7일 → 14일 → 30일
+  const SRS_MAX_EXTRA = 3;       // 오답 추가 반복 상한 → requiredReps 최대 5회
+
+  function defaultSrs() {
+    return { status: "new", ease: 2.5, intervalDays: 0, dueAt: 0, reps: 0, lapses: 0, extraReps: 0, lastStudiedAt: 0 };
+  }
+  function normalizeSrs(raw) {
+    const d = defaultSrs();
+    if (!raw || typeof raw !== "object") return d;
+    if (raw.status === "learning" || raw.status === "review" || raw.status === "mastered" || raw.status === "new") d.status = raw.status;
+    const e = Number(raw.ease);
+    if (isFinite(e) && e >= SRS_MIN_EASE) d.ease = Math.min(5, e);
+    const iv = Number(raw.intervalDays);
+    if (isFinite(iv) && iv > 0) d.intervalDays = Math.min(SRS_MAX_INTERVAL, iv);
+    const due = Number(raw.dueAt);
+    if (isFinite(due) && due > 0) d.dueAt = due;
+    const reps = Number(raw.reps);
+    if (isFinite(reps) && reps > 0) d.reps = Math.floor(reps);
+    const lap = Number(raw.lapses);
+    if (isFinite(lap) && lap > 0) d.lapses = Math.floor(lap);
+    const ex = Number(raw.extraReps);
+    if (isFinite(ex) && ex > 0) d.extraReps = Math.min(SRS_MAX_EXTRA, Math.floor(ex));
+    const ls = Number(raw.lastStudiedAt);
+    if (isFinite(ls) && ls > 0) d.lastStudiedAt = ls;
+    if (!d.lastStudiedAt) { d.status = "new"; d.intervalDays = 0; d.dueAt = 0; }
+    return d;
+  }
+  function getSrsMap(deckId) {
+    const m = safeGet("srs:" + deckId, {});
+    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+  }
+  function getCardSrs(deckId, wordId) {
+    const m = getSrsMap(deckId);
+    return normalizeSrs(m[wordId]);
+  }
+  function saveCardSrs(deckId, wordId, card) {
+    const m = getSrsMap(deckId);
+    m[wordId] = card;
+    safeSet("srs:" + deckId, m);
+  }
+  // 최소 반복 횟수: 기본 2회, 오답마다 +1회, 최대 5회
+  function requiredRepsOf(card) {
+    const c = normalizeSrs(card);
+    return Math.min(5, 2 + c.extraReps);
+  }
+  function capDays(days) {
+    return Math.max(0, Math.min(SRS_MAX_INTERVAL, Math.round(days)));
+  }
+  function roundEase(n) {
+    return Math.round(n * 100) / 100;
+  }
+  function srsStatusForInterval(intervalDays) {
+    if (intervalDays >= SRS_MAX_INTERVAL) return "mastered";
+    if (intervalDays >= 3) return "review";
+    return "learning";
+  }
+  function srsGoodNext(card) {
+    const cur = card.intervalDays;
+    for (const s of SRS_STEPS) if (s > cur) return s;
+    return capDays(Math.max(cur + 1, cur * card.ease));
+  }
+  function srsHardNext(card) {
+    return Math.max(1, capDays(card.intervalDays * 1.2));
+  }
+  function srsEasyNext(card) {
+    const ease = Math.min(5, roundEase(card.ease + 0.15));
+    return Math.max(3, capDays(card.intervalDays * ease * 1.3));
+  }
+  // 다음 간격 미리보기 (일). 0이면 '지금'
+  function srsPreviewDays(card, grade) {
+    const c = normalizeSrs(card);
+    if (grade === "again") return 0;
+    if (grade === "hard") return srsHardNext(c);
+    if (grade === "easy") return srsEasyNext(c);
+    return srsGoodNext(c);
+  }
+  function formatIntervalDays(days) {
+    return days <= 0 ? "지금" : days + "일";
+  }
+  // 다시(Again): 오답 — lapses+1, 추가 반복+1, 간격 0, ease-0.2, 오늘 복습 큐
+  function applySrsAgain(raw, now) {
+    const c = normalizeSrs(raw);
+    c.lapses += 1;
+    c.extraReps = Math.min(SRS_MAX_EXTRA, c.extraReps + 1);
+    c.intervalDays = 0;
+    c.dueAt = now;
+    c.ease = Math.max(SRS_MIN_EASE, roundEase(c.ease - 0.2));
+    c.status = "learning";
+    c.lastStudiedAt = now;
+    return c;
+  }
+  // 통과: 어려움(hard) / 알맞음(good) / 쉬움(easy) — SM-2 간격 갱신 (30일 cap)
+  function applySrsPass(raw, grade, now) {
+    const c = normalizeSrs(raw);
+    let days;
+    if (grade === "hard") {
+      c.ease = Math.max(SRS_MIN_EASE, roundEase(c.ease - 0.15));
+      days = srsHardNext(c);
+    } else if (grade === "easy") {
+      c.ease = Math.min(5, roundEase(c.ease + 0.15));
+      days = srsEasyNext(c);
+    } else {
+      days = srsGoodNext(c);
+    }
+    c.intervalDays = capDays(days);
+    c.reps += 1;
+    c.dueAt = now + c.intervalDays * DAY_MS;
+    c.status = srsStatusForInterval(c.intervalDays);
+    c.lastStudiedAt = now;
+    return c;
+  }
+  // 30일 기준 복습 집계: 새 카드 / 복습 대기 / 장기 숙지
+  function deckSrsSummary(deck, now) {
+    now = now || Date.now();
+    const map = getSrsMap(deck.id);
+    const fresh = [], review = [], mastered = [];
+    for (const w of deck.words) {
+      const c = normalizeSrs(map[w.id]);
+      if (!c.lastStudiedAt || c.status === "new") { fresh.push(w); continue; }
+      const due = c.dueAt <= now;
+      const stale = (now - c.lastStudiedAt) > SRS_MAX_INTERVAL * DAY_MS;
+      if (c.status === "mastered" && !due && !stale) { mastered.push(w); continue; }
+      review.push(w);
+    }
+    return { fresh, review, mastered };
+  }
+  function sortReviewWords(deck, words) {
+    const map = getSrsMap(deck.id);
+    const now = Date.now();
+    return words.slice().sort((a, b) => {
+      const ca = normalizeSrs(map[a.id]);
+      const cb = normalizeSrs(map[b.id]);
+      const da = ca.dueAt <= now ? 0 : 1;
+      const db = cb.dueAt <= now ? 0 : 1;
+      if (da !== db) return da - db;
+      return (ca.dueAt - cb.dueAt) || (ca.lastStudiedAt - cb.lastStudiedAt);
+    });
+  }
+  function srsSummaryLine(deck) {
+    const s = deckSrsSummary(deck);
+    return `30일 복습 현황: 새 ${s.fresh.length} · 복습 대기 ${s.review.length} · 장기 숙지 ${s.mastered.length}`;
   }
 
   // === Speech: real-time OS text-to-speech (Web Speech API) — no audio files, 0 KB MP3 ===
@@ -1402,21 +1630,30 @@ button {
     const decks = getAllDecks();
     const status = {};
     const bestMatch = {};
+    const srs = {};
     decks.forEach(d => {
       const st = getStatusMap(d.id);
       if (Object.keys(st).length) status[d.id] = st;
       const b = safeGet("bestMatch:" + d.id, null);
       if (b !== null) bestMatch[d.id] = b;
+      const sm = getSrsMap(d.id);
+      const out = {};
+      Object.keys(sm).forEach(wid => {
+        const c = normalizeSrs(sm[wid]);
+        if (c.lastStudiedAt || c.reps || c.lapses || c.status !== "new") out[wid] = c;
+      });
+      if (Object.keys(out).length) srs[d.id] = out;
     });
     return {
       app: "vocab-quiz-pwa",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       decks,
       status,
+      srs,
       bestMatch,
       globalStats: getGlobalStats(),
-      settings: { speechRate: state.speechRate, speechVoiceKey: state.speechVoiceKey }
+      settings: { speechRate: state.speechRate, speechVoiceKey: state.speechVoiceKey, scope: state.scope }
     };
   }
   function exportBackup() {
@@ -1492,6 +1729,22 @@ button {
         if (isFinite(n) && n > 0) bestMatch[id] = n;
       }
     }
+    // SRS cards (optional — older backups without `srs` stay valid)
+    const srs = {};
+    if (data.srs && typeof data.srs === "object" && !Array.isArray(data.srs)) {
+      for (const id of Object.keys(data.srs)) {
+        const m = data.srs[id];
+        if (!m || typeof m !== "object" || Array.isArray(m)) continue;
+        const out = {};
+        for (const wid of Object.keys(m)) {
+          const raw = m[wid];
+          if (!raw || typeof raw !== "object") continue;
+          const c = normalizeSrs(raw);
+          if (c.lastStudiedAt || c.reps || c.lapses || c.status !== "new") out[wid] = c;
+        }
+        if (Object.keys(out).length) srs[id] = out;
+      }
+    }
     let globalStats = null;
     if (data.globalStats && typeof data.globalStats === "object") {
       const g = data.globalStats;
@@ -1508,8 +1761,9 @@ button {
       const r = Number(data.settings.speechRate);
       if (isFinite(r) && r >= 0.5 && r <= 1.5) settings.speechRate = r;
       if (typeof data.settings.speechVoiceKey === "string") settings.speechVoiceKey = data.settings.speechVoiceKey.slice(0, 200);
+      if (data.settings.scope === "new" || data.settings.scope === "review") settings.scope = data.settings.scope;
     }
-    return { decks: cleanDecks, status, bestMatch, globalStats, settings };
+    return { decks: cleanDecks, status, srs, bestMatch, globalStats, settings };
   }
   function applyBackup(imp) {
     imp.decks.forEach(d => saveDeck(d));
@@ -1517,6 +1771,21 @@ button {
       const cur = getStatusMap(id);
       Object.assign(cur, imp.status[id]);
       safeSet("status:" + id, cur);
+    });
+    Object.keys(imp.srs || {}).forEach(id => {
+      const cur = getSrsMap(id);
+      const incoming = imp.srs[id];
+      Object.keys(incoming).forEach(wid => {
+        const a = normalizeSrs(cur[wid]);
+        const b = normalizeSrs(incoming[wid]);
+        const newer = (b.lastStudiedAt || 0) >= (a.lastStudiedAt || 0) ? b : a;
+        cur[wid] = normalizeSrs(Object.assign({}, newer, {
+          reps: Math.max(a.reps, b.reps),
+          lapses: Math.max(a.lapses, b.lapses),
+          extraReps: Math.max(a.extraReps, b.extraReps)
+        }));
+      });
+      safeSet("srs:" + id, cur);
     });
     Object.keys(imp.bestMatch).forEach(id => {
       const cur = safeGet("bestMatch:" + id, null);
@@ -1547,6 +1816,10 @@ button {
         state.speechVoiceKey = imp.settings.speechVoiceKey;
         safeSet("speech_voice", state.speechVoiceKey);
       }
+      if (imp.settings.scope === "new" || imp.settings.scope === "review") {
+        state.scope = imp.settings.scope;
+        savePrefs();
+      }
     }
     if (!getAllDecks().some(d => d.id === state.deckId)) {
       state.deckId = imp.decks[0].id;
@@ -1563,12 +1836,17 @@ button {
     deckId: sessionStorage.getItem("active_deck") || decks0[0].id,
     mode: null, // null | flash | quiz | match | write | test
     dir: savedPrefs.dir === "ko-en" ? "ko-en" : "en-ko", // en-ko | ko-en
+    scope: savedPrefs.scope === "new" ? "new" : "review", // new (새 카드만) | review (복습 포함)
     shuffleOn: !!savedPrefs.shuffleOn,
     onlyWrong: false,
+    notice: null, // null | "no-new" | "all-mastered" | "empty"
+    forceAll: false,
     speechOpen: false,
     speechRate: (isFinite(savedSpeechRate) && savedSpeechRate >= 0.5 && savedSpeechRate <= 1.5) ? savedSpeechRate : 0.9,
     speechVoiceKey: safeGet("speech_voice", "") || "",
     pendingImport: null,
+    // flash session (Anki style: minimum 2 passes, +1 per wrong up to 5)
+    fc: null, // { total, completed, passes: { wid: n }, again: { wid: n } }
     // session state
     queue: [],
     idx: 0,
@@ -1599,7 +1877,7 @@ button {
   };
 
   function savePrefs() {
-    safeSet("prefs", { dir: state.dir, shuffleOn: state.shuffleOn });
+    safeSet("prefs", { dir: state.dir, shuffleOn: state.shuffleOn, scope: state.scope });
   }
 
   function currentDeck() {
@@ -1610,12 +1888,35 @@ button {
     return found;
   }
 
-  function buildQueue(deck, onlyWrong) {
+  // Build the study queue respecting the selected scope:
+  //   "new"    → only cards never studied (status === 'new')
+  //   "review" → review-due cards first (overdue first), then new cards
+  function buildQueue(deck, onlyWrong, scope, forceAll) {
     const st = getStatusMap(deck.id);
-    let list = onlyWrong ? deck.words.filter(w => st[w.id] === "wrong") : deck.words.slice();
-    if (!list.length) list = deck.words.slice();
-    if (state.shuffleOn) list = shuffle(list);
-    return list;
+    if (onlyWrong) {
+      let list = deck.words.filter(w => st[w.id] === "wrong");
+      if (!list.length) list = deck.words.slice();
+      return state.shuffleOn ? shuffle(list) : list;
+    }
+    const sc = scope || state.scope;
+    const sum = deckSrsSummary(deck);
+    if (forceAll) {
+      let rev = sortReviewWords(deck, sum.review);
+      let fresh = sum.fresh.slice();
+      if (state.shuffleOn) { rev = shuffle(rev); fresh = shuffle(fresh); }
+      return rev.concat(sum.mastered.slice(), fresh);
+    }
+    if (sc === "new") {
+      return state.shuffleOn ? shuffle(sum.fresh) : sum.fresh.slice();
+    }
+    let rev = sortReviewWords(deck, sum.review);
+    let fresh = sum.fresh.slice();
+    if (state.shuffleOn) { rev = shuffle(rev); fresh = shuffle(fresh); }
+    return rev.concat(fresh);
+  }
+
+  function initFlashSession(queue) {
+    state.fc = { total: queue.length, completed: 0, passes: {}, again: {} };
   }
 
   function stopMatchTimer() {
@@ -1625,7 +1926,7 @@ button {
     }
   }
 
-  function startMode(mode, onlyWrong = false) {
+  function startMode(mode, onlyWrong = false, forceAll = false) {
     stopMatchTimer();
     const deck = currentDeck();
     if (!deck.words.length) {
@@ -1634,8 +1935,7 @@ button {
     }
     state.mode = mode;
     state.onlyWrong = onlyWrong;
-    state.queue = buildQueue(deck, onlyWrong);
-    state.idx = 0;
+    state.forceAll = forceAll && mode !== "match";
     state.results = [];
     state.flipped = false;
     state.answered = false;
@@ -1643,11 +1943,28 @@ button {
     state.writeVal = "";
     state.writeHint = false;
     state.writeCorrect = null;
+    state.notice = null;
 
-    if (mode === "quiz" || mode === "test") {
-      prepareOptions();
-    } else if (mode === "match") {
+    if (mode === "match") {
+      state.queue = [];
+      state.idx = 0;
+      state.fc = null;
       initMatch(deck, onlyWrong);
+      render();
+      return;
+    }
+
+    state.queue = buildQueue(deck, onlyWrong, state.scope, state.forceAll);
+    state.idx = 0;
+    if (!state.queue.length && !onlyWrong) {
+      if (state.scope === "new" && !state.forceAll) state.notice = "no-new";
+      else if (state.scope === "review" && !state.forceAll) state.notice = "all-mastered";
+      else state.notice = "empty";
+    }
+    if (mode === "flash") initFlashSession(state.queue);
+    else state.fc = null;
+    if ((mode === "quiz" || mode === "test") && state.queue.length) {
+      prepareOptions();
     }
     render();
   }
@@ -1755,14 +2072,33 @@ button {
     `;
   }
 
+  function renderStudyControls() {
+    return `
+      <div class="toolbar-row" style="margin-bottom:10px;">
+        <div class="seg-control" role="group" aria-label="카드 방향">
+          <button class="seg-btn ${state.dir === "en-ko" ? "on" : ""}" data-set-dir="en-ko">영 → 한</button>
+          <button class="seg-btn ${state.dir === "ko-en" ? "on" : ""}" data-set-dir="ko-en">한 → 영</button>
+        </div>
+        <div class="seg-control" role="group" aria-label="학습 범위">
+          <button class="seg-btn ${state.scope === "new" ? "on" : ""}" data-set-scope="new">새 카드만</button>
+          <button class="seg-btn ${state.scope === "review" ? "on" : ""}" data-set-scope="review">복습 포함</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderHome() {
     const deck = currentDeck();
     const st = getStatusMap(deck.id);
-    const known = deck.words.filter(w => st[w.id] === "known").length;
     const wrong = deck.words.filter(w => st[w.id] === "wrong").length;
-    const pct = deck.words.length ? Math.round((known / deck.words.length) * 100) : 0;
+    const sum = deckSrsSummary(deck);
+    const freshN = sum.fresh.length, reviewN = sum.review.length, masteredN = sum.mastered.length;
+    const pct = deck.words.length ? Math.round((masteredN / deck.words.length) * 100) : 0;
     const gs = getGlobalStats();
     const best = safeGet("bestMatch:" + deck.id, null);
+    const now = Date.now();
+    const srsMap = getSrsMap(deck.id);
+    const dueNow = sum.review.filter(w => normalizeSrs(srsMap[w.id]).dueAt <= now).length;
 
     app.innerHTML = `
       <div class="topbar">
@@ -1779,12 +2115,20 @@ button {
         <div class="hero-top">
           <div>
             <div class="hero-deck-name">${esc(deck.name)}</div>
-            <div class="hero-meta">전체 ${deck.words.length}개 · 외움 ${known} · 복습 ${wrong}${best ? ` · 짝맞추기 최고 ${formatSec(best)}` : ""}</div>
+            <div class="hero-meta">전체 ${deck.words.length}개 · 장기 숙지 ${masteredN}${best ? ` · 짝맞추기 최고 ${formatSec(best)}` : ""}</div>
           </div>
           <div class="hero-pct">${pct}%</div>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="srs-summary in-hero">30일 복습 현황: 새 ${freshN} · 복습 대기 ${reviewN} · 장기 숙지 ${masteredN}</div>
       </div>
+
+      ${dueNow > 0 ? `
+        <div class="review-banner" style="background:var(--amber-soft);border-color:rgba(240,154,18,0.3);color:var(--amber);">
+          <span>오늘 복습할 카드 ${dueNow}개가 있어요</span>
+          <button style="background:var(--amber);" data-start-review="1">복습 시작</button>
+        </div>
+      ` : ""}
 
       ${wrong > 0 ? `
         <div class="review-banner">
@@ -1794,9 +2138,14 @@ button {
       ` : ""}
 
       <div class="toolbar-row">
-        <button class="pill-toggle ${state.dir === "en-ko" ? "on" : ""}" data-toggle-dir>
-          ${state.dir === "en-ko" ? "영어 → 한글" : "한글 → 영어"}
-        </button>
+        <div class="seg-control" role="group" aria-label="카드 방향">
+          <button class="seg-btn ${state.dir === "en-ko" ? "on" : ""}" data-set-dir="en-ko">영 → 한</button>
+          <button class="seg-btn ${state.dir === "ko-en" ? "on" : ""}" data-set-dir="ko-en">한 → 영</button>
+        </div>
+        <div class="seg-control" role="group" aria-label="학습 범위">
+          <button class="seg-btn ${state.scope === "new" ? "on" : ""}" data-set-scope="new">새 카드만</button>
+          <button class="seg-btn ${state.scope === "review" ? "on" : ""}" data-set-scope="review">복습 포함</button>
+        </div>
         <button class="pill-toggle ${state.shuffleOn ? "on" : ""}" data-toggle-shuffle>
           순서 섞기 ${state.shuffleOn ? "ON" : "OFF"}
         </button>
@@ -1812,7 +2161,7 @@ button {
           <svg class="m-icon" aria-hidden="true"><use href="#glyph-book"></use></svg>
           <div>
             <div class="m-title">플래시카드</div>
-            <div class="m-desc">눌러서 뒤집고 발음 듣기</div>
+            <div class="m-desc">뒤집고 4버튼으로 반복 평가</div>
           </div>
         </button>
         <button class="mode-btn m-quiz" data-start="quiz">
@@ -1847,39 +2196,96 @@ button {
     `;
   }
 
+  function renderNotice(title) {
+    const deck = currentDeck();
+    const kind = state.notice;
+    const sum = deckSrsSummary(deck);
+    let head, body, btns;
+    if (kind === "no-new") {
+      head = "새 카드가 없어요";
+      body = `이 단어장의 카드 ${deck.words.length}개는 모두 한 번 이상 학습했어요. 30일 복습 현황: 새 ${sum.fresh.length} · 복습 대기 ${sum.review.length} · 장기 숙지 ${sum.mastered.length}.`;
+      btns = `<button class="btn-lg btn-primary" data-set-scope="review" data-restart="1">복습 포함으로 전환</button>`;
+    } else if (kind === "all-mastered") {
+      head = "지금 복습할 카드가 없어요";
+      body = `모든 카드 ${sum.mastered.length}개가 30일 장기 숙지 상태예요. 30일 복습 현황: 새 ${sum.fresh.length} · 복습 대기 ${sum.review.length} · 장기 숙지 ${sum.mastered.length}.`;
+      btns = `<button class="btn-lg btn-primary" data-force-all="1">전체 복습 시작</button>`;
+    } else {
+      head = "학습할 카드가 없어요";
+      body = "이 단어장에서 조건에 맞는 카드를 찾지 못했어요.";
+      btns = "";
+    }
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+        <div class="study-title">${esc(title)}</div>
+        <div class="study-count"></div>
+      </div>
+      <div class="result-card">
+        <div style="font-size:20px;font-weight:800;margin-bottom:8px;">${esc(head)}</div>
+        <p class="helper-note" style="font-size:14px;margin-bottom:16px;">${esc(body)}</p>
+        <div class="fc-actions">
+          ${btns ? btns : `<button class="btn-lg btn-primary" data-home>홈으로</button>`}
+          ${btns ? `<button class="btn-lg btn-soft" data-home>홈으로</button>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
   function renderFlash() {
     const deck = currentDeck();
-    if (state.idx >= state.queue.length) {
+    const fc = state.fc || { total: state.queue.length, completed: 0, passes: {}, again: {} };
+    if (state.notice) {
+      renderNotice("플래시카드");
+      return;
+    }
+    if (!state.queue.length) {
       finishSession();
       renderResult("플래시카드", state.results);
       return;
     }
-    const item = state.queue[state.idx];
+    const item = state.queue[0];
     const isEnKo = state.dir === "en-ko";
     const frontText = isEnKo ? item.word : item.meaning;
-    const pct = Math.round(((state.idx) / state.queue.length) * 100);
+    const pct = fc.total ? Math.round((fc.completed / fc.total) * 100) : 0;
+    const cardSrs = getCardSrs(deck.id, item.id);
+    const passes = fc.passes[item.id] || 0;
+    const required = requiredRepsOf(cardSrs);
+    const againCount = fc.again[item.id] || 0;
+    const repLabel = againCount > 0 ? `반복 ${passes + 1}/${required} · 오답 추가` : `회독 ${passes + 1}/${required}`;
+    const pvAgain = srsPreviewDays(cardSrs, "again");
+    const pvHard = srsPreviewDays(cardSrs, "hard");
+    const pvGood = srsPreviewDays(cardSrs, "good");
+    const pvEasy = srsPreviewDays(cardSrs, "easy");
 
     app.innerHTML = `
       <div class="study-bar">
         <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
         <div class="study-title">${esc(deck.name)}</div>
-        <div class="study-count">${state.idx + 1} / ${state.queue.length}</div>
+        <div class="study-count">${Math.min(fc.completed + 1, fc.total)} / ${fc.total}</div>
       </div>
-      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="srs-summary">${esc(srsSummaryLine(deck))}</div>
+      ${renderStudyControls()}
 
       <div class="card-scene">
         <div class="flashcard ${state.flipped ? "flipped" : ""}" id="flashcard">
           <div class="card-face card-front">
             <div class="face-top">
-              <span class="pos-badge">${esc(item.pos || (isEnKo ? "단어" : "뜻"))}</span>
+              <span class="face-top-left">
+                <span class="pos-badge">${esc(item.pos || (isEnKo ? "단어" : "뜻"))}</span>
+                <span class="rep-badge ${againCount > 0 ? "retry" : ""}">${esc(repLabel)}</span>
+              </span>
               ${isEnKo ? `<button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>` : `<span></span>`}
             </div>
             <div class="face-word">${esc(frontText)}</div>
-            <div class="tap-hint">카드를 탭하면 뒷면이 보여요</div>
+            <div class="tap-hint">카드를 탭하면 뒷면과 평가 버튼이 보여요</div>
           </div>
           <div class="card-face card-back">
             <div class="face-top">
-              <span class="pos-badge">${esc(item.pos || "정답")}</span>
+              <span class="face-top-left">
+                <span class="pos-badge">${esc(item.pos || "정답")}</span>
+                <span class="rep-badge ${againCount > 0 ? "retry" : ""}">${esc(repLabel)}</span>
+              </span>
               <button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>
             </div>
             <div>
@@ -1892,20 +2298,27 @@ button {
                 </div>
               ` : ""}
             </div>
-            <div class="tap-hint">알아요 / 다시 보기 버튼으로 넘겨요</div>
+            <div class="tap-hint">4버튼으로 평가하면 다음 카드로 넘어가요</div>
           </div>
         </div>
       </div>
 
-      <div class="fc-actions">
-        <button class="btn-lg btn-bad" data-fc-grade="wrong">다시 보기</button>
-        <button class="btn-lg btn-good" data-fc-grade="known">알아요</button>
+      <div class="anki-grid ${state.flipped ? "" : "hidden"}" id="anki-grid">
+        <button class="anki-btn again" data-fc-grade="again"><span>다시</span><span class="a-sub">Again · ${formatIntervalDays(pvAgain)}</span></button>
+        <button class="anki-btn hard" data-fc-grade="hard"><span>어려움</span><span class="a-sub">Hard · ${formatIntervalDays(pvHard)}</span></button>
+        <button class="anki-btn good" data-fc-grade="good"><span>알맞음</span><span class="a-sub">Good · ${formatIntervalDays(pvGood)}</span></button>
+        <button class="anki-btn easy" data-fc-grade="easy"><span>쉬움</span><span class="a-sub">Easy · ${formatIntervalDays(pvEasy)}</span></button>
       </div>
+      <div class="flip-hint-box ${state.flipped ? "hidden" : ""}" id="flip-hint">카드를 탭해 정답을 확인한 뒤 <strong>다시 · 어려움 · 알맞음 · 쉬움</strong> 중 하나를 고르세요</div>
     `;
   }
 
   function renderQuiz(isMixed) {
     const deck = currentDeck();
+    if (state.notice) {
+      renderNotice(isMixed ? "실전 테스트" : "4지선다 퀴즈");
+      return;
+    }
     if (state.idx >= state.queue.length) {
       finishSession();
       renderResult(isMixed ? "실전 테스트" : "4지선다 퀴즈", state.results);
@@ -1921,7 +2334,8 @@ button {
         <div class="study-title">${isMixed ? "실전 테스트" : "4지선다 퀴즈"}</div>
         <div class="study-count">${state.idx + 1} / ${state.queue.length}</div>
       </div>
-      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      ${renderStudyControls()}
 
       <div class="q-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1951,6 +2365,11 @@ button {
       </div>
 
       ${state.answered ? `
+        ${state.selectedOpt === item.id ? `
+          <div class="feedback-box ok" style="text-align:center;">정답! 🎉 다음 복습: ${getCardSrs(deck.id, item.id).intervalDays}일 후</div>
+        ` : `
+          <div class="feedback-box no" style="text-align:center;">오답! 정답은 “${esc(item.word)} — ${esc(item.meaning)}”<span class="rep-note">반복 횟수 +1 (이제 ${requiredRepsOf(getCardSrs(deck.id, item.id))}회 반복 · 복습 큐 추가)</span></div>
+        `}
         ${item.example ? `<div class="helper-note" style="margin-bottom:12px;text-align:center;">ex) ${esc(item.example)}</div>` : ""}
         <button class="btn-lg btn-primary" data-next-q>다음 문제</button>
       ` : ""}
@@ -1959,6 +2378,10 @@ button {
 
   function renderWrite() {
     const deck = currentDeck();
+    if (state.notice) {
+      renderNotice("스펠링 쓰기");
+      return;
+    }
     if (state.idx >= state.queue.length) {
       finishSession();
       renderResult("스펠링 쓰기", state.results);
@@ -1974,7 +2397,8 @@ button {
         <div class="study-title">스펠링 쓰기</div>
         <div class="study-count">${state.idx + 1} / ${state.queue.length}</div>
       </div>
-      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      ${renderStudyControls()}
 
       <div class="q-card">
         <span class="pos-badge">${esc(item.pos || "영단어 입력")}</span>
@@ -1996,7 +2420,7 @@ button {
 
         ${state.answered ? `
           <div class="feedback-box ${state.writeCorrect ? "ok" : "no"}">
-            ${state.writeCorrect ? "정답이에요! 🎉" : `아쉬워요! 정답: ${esc(item.word)}`}
+            ${state.writeCorrect ? `정답이에요! 🎉 다음 복습: ${getCardSrs(deck.id, item.id).intervalDays}일 후` : `아쉬워요! 정답: ${esc(item.word)}<span class="rep-note">반복 횟수 +1 (이제 ${requiredRepsOf(getCardSrs(deck.id, item.id))}회 반복 · 복습 큐 추가)</span>`}
           </div>
           <button type="button" class="btn-lg btn-primary" data-next-q>다음 문제</button>
         ` : `
@@ -2253,20 +2677,24 @@ button {
       </div>
 
       <div class="panel">
-        <h2>단어장별 암기 현황</h2>
+        <h2>단어장별 30일 복습 현황</h2>
         ${all.map(d => {
           const st = getStatusMap(d.id);
           const known = d.words.filter(w => st[w.id] === "known").length;
-          const pct = d.words.length ? Math.round((known / d.words.length) * 100) : 0;
+          const sum = deckSrsSummary(d);
+          const mastered = sum.mastered.length;
+          const pct = d.words.length ? Math.round((mastered / d.words.length) * 100) : 0;
           const best = safeGet("bestMatch:" + d.id, null);
           return `
             <div style="padding:10px 0;border-bottom:1px solid var(--border);">
               <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px;">
                 <span>${esc(d.name)}</span>
-                <span style="color:var(--primary);">${known}/${d.words.length} (${pct}%)</span>
+                <span style="color:var(--primary);">장기 숙지 ${mastered}/${d.words.length} (${pct}%)</span>
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="srs-summary" style="margin:8px 0 0;">30일 복습 현황: 새 ${sum.fresh.length} · 복습 대기 ${sum.review.length} · 장기 숙지 ${mastered}</div>
               ${best ? `<div class="helper-note">짝맞추기 최고 기록: ${formatSec(best)}</div>` : ""}
+              ${known ? `<div class="helper-note">퀴즈·카드 정답 누적: ${known}개</div>` : ""}
             </div>
           `;
         }).join("")}
@@ -2296,6 +2724,10 @@ button {
       state.flipped = !state.flipped;
       const card = document.getElementById("flashcard");
       if (card) card.classList.toggle("flipped", state.flipped);
+      const grid = document.getElementById("anki-grid");
+      if (grid) grid.classList.toggle("hidden", !state.flipped);
+      const hint = document.getElementById("flip-hint");
+      if (hint) hint.classList.toggle("hidden", state.flipped);
       return;
     }
 
@@ -2322,10 +2754,47 @@ button {
       return;
     }
 
+    const setDirBtn = e.target.closest("[data-set-dir]");
+    if (setDirBtn) {
+      const d = setDirBtn.dataset.setDir === "ko-en" ? "ko-en" : "en-ko";
+      state.dir = d;
+      savePrefs();
+      state.flipped = false;
+      if ((state.mode === "quiz" || state.mode === "test") && !state.answered && state.options.length) prepareOptions();
+      render();
+      return;
+    }
+
     if (e.target.closest("[data-toggle-dir]")) {
       state.dir = state.dir === "en-ko" ? "ko-en" : "en-ko";
       savePrefs();
+      state.flipped = false;
+      if ((state.mode === "quiz" || state.mode === "test") && !state.answered && state.options.length) prepareOptions();
       render();
+      return;
+    }
+
+    const setScopeBtn = e.target.closest("[data-set-scope]");
+    if (setScopeBtn) {
+      state.scope = setScopeBtn.dataset.setScope === "new" ? "new" : "review";
+      savePrefs();
+      if (state.mode && state.mode !== "match") {
+        startMode(state.mode, state.onlyWrong, false);
+      } else {
+        render();
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-start-review]")) {
+      state.scope = "review";
+      savePrefs();
+      startMode("flash", false, false);
+      return;
+    }
+
+    if (e.target.closest("[data-force-all]")) {
+      startMode(state.mode || "flash", false, true);
       return;
     }
 
@@ -2368,13 +2837,41 @@ button {
 
     const gradeBtn = e.target.closest("[data-fc-grade]");
     if (gradeBtn) {
+      if (state.notice || !state.queue.length) return;
       const deck = currentDeck();
-      const item = state.queue[state.idx];
-      const ok = gradeBtn.dataset.fcGrade === "known";
-      setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
-      bumpGlobalStats(ok);
-      state.results.push({ word: item.word, meaning: item.meaning, ok });
-      state.idx += 1;
+      const item = state.queue[0];
+      let grade = gradeBtn.dataset.fcGrade;
+      if (grade === "known") grade = "good";
+      if (grade === "wrong") grade = "again";
+      if (grade !== "again" && grade !== "hard" && grade !== "good" && grade !== "easy") grade = "good";
+      const now = Date.now();
+      const fc = state.fc || (state.fc = { total: state.queue.length, completed: 0, passes: {}, again: {} });
+      const wid = item.id;
+      let card = getCardSrs(deck.id, wid);
+      state.queue.shift();
+      if (grade === "again") {
+        card = applySrsAgain(card, now);
+        fc.again[wid] = (fc.again[wid] || 0) + 1;
+        bumpGlobalStats(false);
+      } else {
+        card = applySrsPass(card, grade, now);
+        fc.passes[wid] = (fc.passes[wid] || 0) + 1;
+        bumpGlobalStats(true);
+      }
+      saveCardSrs(deck.id, wid, card);
+      const req = requiredRepsOf(card);
+      const passed = grade !== "again" && fc.passes[wid] >= req;
+      if (passed) {
+        fc.completed += 1;
+        const clean = (fc.again[wid] || 0) === 0;
+        setWordStatus(deck.id, wid, clean ? "known" : "wrong");
+        state.results.push({ word: item.word, meaning: item.meaning, ok: clean });
+      } else {
+        setWordStatus(deck.id, wid, grade === "again" ? "wrong" : "known");
+        // 몇 장 뒤(2~3장 뒤)에 자동 재삽입 — requiredReps를 채울 때까지 반복
+        const pos = Math.min(state.queue.length, 2 + (Math.random() < 0.5 ? 0 : 1));
+        state.queue.splice(pos, 0, item);
+      }
       state.flipped = false;
       render();
       return;
@@ -2390,6 +2887,11 @@ button {
       state.answered = true;
       setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
       bumpGlobalStats(ok);
+      const now = Date.now();
+      const card = ok
+        ? applySrsPass(getCardSrs(deck.id, item.id), "good", now)
+        : applySrsAgain(getCardSrs(deck.id, item.id), now);
+      saveCardSrs(deck.id, item.id, card);
       state.results.push({ word: item.word, meaning: item.meaning, ok });
       if (ok) speak(item.word);
       render();
@@ -2578,6 +3080,11 @@ button {
       state.answered = true;
       setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
       bumpGlobalStats(ok);
+      const now = Date.now();
+      const card = ok
+        ? applySrsPass(getCardSrs(deck.id, item.id), "good", now)
+        : applySrsAgain(getCardSrs(deck.id, item.id), now);
+      saveCardSrs(deck.id, item.id, card);
       state.results.push({ word: item.word, meaning: item.meaning, ok });
       if (ok) speak(item.word);
       render();
@@ -2601,10 +3108,11 @@ button {
         const wordCount = imp.decks.reduce((n, d) => n + d.words.length, 0);
         const g = imp.globalStats;
         const hasStats = !!(g && (g.answered > 0 || g.sessions > 0));
+        const srsCards = Object.keys(imp.srs || {}).reduce((n, id) => n + Object.keys(imp.srs[id]).length, 0);
         state.pendingImport = {
           name: file.name,
           data: imp,
-          summary: `${file.name} — 단어장 ${imp.decks.length}개 · 단어 ${wordCount}개${hasStats ? " · 학습 기록 포함" : ""}. 같은 단어장은 백업 내용으로 덮어쓰고, 기록은 더 큰 값으로 합쳐요.`
+          summary: `${file.name} — 단어장 ${imp.decks.length}개 · 단어 ${wordCount}개${hasStats ? " · 학습 기록 포함" : ""}${srsCards ? ` · 반복(SRS) 카드 ${srsCards}개 포함` : ""}. 같은 단어장은 백업 내용으로 덮어쓰고, 기록은 더 큰 값으로 합쳐요.`
         };
         render();
       };
