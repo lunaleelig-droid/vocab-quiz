@@ -1,0 +1,2648 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리집 단어 퀴즈</title>
+<meta name="description" content="가족이 함께 쓰는 오프라인 영단어 퀴즈 — 플래시카드·4지선다·짝맞추기·스펠링 쓰기·실전 테스트">
+<meta name="theme-color" content="#3B5BFF">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="단어 퀴즈">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<style>
+/*
+  Three looks considered:
+  1. Green chalkboard with chalk dust & wooden tray (#2D5446)
+  2. Linen desk index-card box with pastel dividers (#F6F2EA)
+  3. Crisp cobalt-indigo quiz study desk with tactile white cards & emerald/coral feedback (#F5F6FB / #121526)
+
+  Chosen: #3 — Crisp cobalt-indigo quiz study desk.
+  Ground: #F5F6FB (light) / #111424 (dark). Primary ink: #171A2B / #F2F4FC.
+  Accents: cobalt #3B5BFF, emerald #14A06B, coral #E5484D, amber #F09A12.
+  Card-first layout: one active word/question centered at a time with bold tactile controls below,
+  a compact horizontal deck strip, and a clean bottom tab bar (학습 / 단어장 / 기록).
+*/
+
+:root {
+  --bg: #F5F6FB;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F8;
+  --border: #E1E5F2;
+  --text: #171A2B;
+  --muted: #626A85;
+  --primary: #3B5BFF;
+  --primary-soft: #EBF0FF;
+  --primary-ink: #FFFFFF;
+  --good: #14A06B;
+  --good-soft: #E6F7F0;
+  --bad: #E5484D;
+  --bad-soft: #FDECEE;
+  --amber: #E5920E;
+  --amber-soft: #FFF6E5;
+  --shadow: 0 10px 28px rgba(23, 26, 43, 0.08);
+  --shadow-sm: 0 3px 10px rgba(23, 26, 43, 0.06);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --font-display: "Jua", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111424;
+    --surface: #1A1F36;
+    --surface-2: #242B47;
+    --border: #2F3758;
+    --text: #F2F4FC;
+    --muted: #9BA4C2;
+    --primary: #617BFF;
+    --primary-soft: #222C59;
+    --primary-ink: #FFFFFF;
+    --good: #25C083;
+    --good-soft: #133329;
+    --bad: #FF6B70;
+    --bad-soft: #3B1A1F;
+    --amber: #FFB238;
+    --amber-soft: #3A2C12;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  touch-action: manipulation;
+}
+
+.app {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px calc(16px + env(safe-area-inset-right)) 24px calc(16px + env(safe-area-inset-left));
+  min-width: 0;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.brand .sub {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Deck strip */
+.deck-strip-wrap {
+  min-width: 0;
+  margin: 0 calc(-16px - env(safe-area-inset-right)) 16px calc(-16px - env(safe-area-inset-left));
+  padding: 0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.deck-strip-wrap::-webkit-scrollbar { display: none; }
+.deck-strip {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  padding-bottom: 2px;
+}
+.deck-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.deck-chip:active { transform: scale(0.97); }
+.deck-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-sm);
+}
+.deck-chip .cnt {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+.deck-chip.add-chip {
+  background: var(--primary-soft);
+  border-style: dashed;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Mode grid on Home */
+.hero-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.hero-deck-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0 0 4px;
+}
+.hero-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hero-pct {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--primary);
+  line-height: 1;
+}
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--good));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+@media (min-width: 560px) {
+  .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.mode-btn {
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.mode-btn:active { transform: scale(0.97); }
+.mode-btn.wide-span {
+  grid-column: span 2;
+}
+@media (min-width: 560px) {
+  .mode-btn.wide-span { grid-column: span 1; }
+}
+.mode-btn .m-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+}
+.mode-btn.m-quiz .m-icon { color: var(--good); }
+.mode-btn.m-match .m-icon { color: var(--amber); }
+.mode-btn.m-write .m-icon { color: #8B5CF6; }
+.mode-btn.m-test .m-icon { color: var(--bad); }
+.mode-btn .m-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.2;
+}
+.mode-btn .m-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Review bar */
+.review-banner {
+  background: var(--bad-soft);
+  border: 1px solid rgba(229, 72, 77, 0.25);
+  color: var(--bad);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.review-banner button {
+  background: var(--bad);
+  color: #FFF;
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Study header */
+.study-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.back-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.study-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.study-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 48px;
+  text-align: right;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pill-toggle {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pill-toggle.on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Flashcard 3D */
+.card-scene {
+  perspective: 1100px;
+  margin-bottom: 16px;
+}
+.flashcard {
+  width: 100%;
+  min-height: 320px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(.22,.85,.32,1);
+  cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+.card-back {
+  transform: rotateY(180deg);
+}
+.face-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pos-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.speak-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.speak-btn:active { transform: scale(0.92); }
+.face-word {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 6.5vw, 40px);
+  line-height: 1.25;
+  word-break: keep-all;
+  margin: 12px 0;
+}
+.face-meaning {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 800;
+  color: var(--primary);
+  margin: 6px 0;
+}
+.face-def {
+  font-size: 15px;
+  color: var(--text);
+  margin: 8px 0 4px;
+  max-width: 92%;
+}
+.face-ex {
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-top: 8px;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tap-hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.fc-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-lg {
+  min-height: 54px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.1s ease;
+}
+.btn-lg:active { transform: scale(0.97); }
+.btn-good { background: var(--good); color: #FFF; }
+.btn-bad { background: var(--bad-soft); color: var(--bad); border: 1.5px solid rgba(229,72,77,0.3); }
+.btn-primary { background: var(--primary); color: #FFF; width: 100%; }
+.btn-soft { background: var(--surface-2); color: var(--text); width: 100%; }
+
+/* Quiz */
+.q-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  text-align: center;
+}
+.q-word {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 6vw, 36px);
+  line-height: 1.25;
+  margin: 10px 0 8px;
+}
+.q-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.opt-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.opt-btn:active { transform: scale(0.985); }
+.opt-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.opt-btn.correct {
+  background: var(--good-soft);
+  border-color: var(--good);
+  color: var(--good);
+}
+.opt-btn.correct .opt-num { background: var(--good); color: #FFF; }
+.opt-btn.wrong {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.opt-btn.wrong .opt-num { background: var(--bad); color: #FFF; }
+
+/* Write */
+.write-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  outline: none;
+}
+.write-input:focus { border-color: var(--primary); }
+.write-input.ok { border-color: var(--good); background: var(--good-soft); }
+.write-input.no { border-color: var(--bad); background: var(--bad-soft); }
+.feedback-box {
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.feedback-box.ok { background: var(--good-soft); color: var(--good); }
+.feedback-box.no { background: var(--bad-soft); color: var(--bad); }
+
+/* Match game */
+.match-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.match-timer {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  color: var(--primary);
+}
+.match-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (min-width: 540px) {
+  .match-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.match-tile {
+  min-height: 76px;
+  padding: 10px 11px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: keep-all;
+  transition: transform 0.12s ease, opacity 0.25s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.match-tile:active { transform: scale(0.96); }
+.match-tile.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.match-tile.matched {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+.match-tile.shake {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  animation: shake 0.28s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Result screen */
+.result-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 26px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.result-score {
+  font-family: var(--font-display);
+  font-size: 46px;
+  color: var(--primary);
+  line-height: 1.1;
+  margin: 6px 0 6px;
+}
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  text-align: left;
+}
+.result-item {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.result-item.ok { border-left: 4px solid var(--good); }
+.result-item.no { border-left: 4px solid var(--bad); }
+
+/* Manage Decks / Editor */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+.panel h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0 0 10px;
+  font-weight: 400;
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 10px 0 5px;
+}
+.text-input, .text-area {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 14.5px;
+  outline: none;
+}
+.text-input:focus, .text-area:focus { border-color: var(--primary); }
+.text-area { min-height: 140px; resize: vertical; line-height: 1.5; }
+.word-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.word-row:last-child { border-bottom: none; }
+.word-row .w-main { font-weight: 700; font-size: 15.5px; }
+.word-row .w-mean { font-size: 14px; color: var(--primary); font-weight: 600; }
+.word-row .w-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-btn.danger { color: var(--bad); background: var(--bad-soft); }
+
+.confirm-bar {
+  background: var(--bad-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.file-btn input { display: none; }
+
+.helper-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--primary);
+  line-height: 1.1;
+}
+.stat-lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* Bottom Tab Bar */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 6px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  z-index: 50;
+}
+.tab-btn {
+  min-height: 52px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tab-btn.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.glyph {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+/* Speech settings panel (Web Speech API) */
+.speech-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.speech-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.speech-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rate-group { display: flex; gap: 6px; }
+.rate-btn {
+  min-height: 42px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.rate-btn.on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.select-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 14.5px;
+  font-weight: 600;
+  outline: none;
+}
+.select-input:focus { border-color: var(--primary); }
+.pill-toggle .glyph { width: 15px; height: 15px; flex: none; }
+/* Backup / restore */
+.backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 430px) {
+  .backup-actions { grid-template-columns: 1fr; }
+}
+.backup-actions .btn-lg, .backup-actions .file-btn {
+  min-height: 46px;
+  font-size: 14px;
+  width: 100%;
+}
+.import-confirm {
+  background: var(--primary-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1.45;
+}
+.import-confirm button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+.import-confirm button.solid { background: var(--primary); color: #FFF; }
+/* Inline SVG sprite (hidden) */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<nav class="tabbar" id="tabbar" aria-label="하단 메뉴">
+  <button class="tab-btn active" data-tab="study">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg>
+    <span>학습</span>
+  </button>
+  <button class="tab-btn" data-tab="decks">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>
+    <span>단어장</span>
+  </button>
+  <button class="tab-btn" data-tab="stats">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-chart-bar"></use></svg>
+    <span>기록</span>
+  </button>
+</nav>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="glyph-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 6.5C10.3 5.2 8.1 4.5 5 4.5v13c3.1 0 5.3.7 7 2 1.7-1.3 3.9-2 7-2v-13c-3.1 0-5.3.7-7 2z"/>
+    <path d="M12 6.5v13"/>
+  </symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.5 6h11.5M8.5 12h11.5M8.5 18h11.5"/>
+    <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
+  </symbol>
+  <symbol id="glyph-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h16"/>
+    <path d="M7 20v-6M12 20V5M17 20v-9"/>
+  </symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="m8.4 12.2 2.4 2.4 4.8-5"/>
+  </symbol>
+  <symbol id="glyph-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="4" width="7" height="7" rx="1.6"/>
+    <rect x="13" y="4" width="7" height="7" rx="1.6"/>
+    <rect x="4" y="13" width="7" height="7" rx="1.6"/>
+    <rect x="13" y="13" width="7" height="7" rx="1.6"/>
+  </symbol>
+  <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h4L19 9l-4-4L4 16v4z"/>
+    <path d="m13.5 6.5 4 4"/>
+  </symbol>
+  <symbol id="glyph-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5"/>
+    <circle cx="12" cy="12" r="4.5"/>
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m15 5-7 7 7 7"/>
+  </symbol>
+  <symbol id="glyph-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z"/>
+    <path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/>
+    <path d="M18.3 6a8.6 8.6 0 0 1 0 12"/>
+  </symbol>
+  <symbol id="glyph-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 9.5v5h3.2L11 18.5v-13L6.7 9.5H3.5z"/>
+    <path d="M14.5 9a4.5 4.5 0 0 1 0 6"/>
+    <path d="M17.2 6.5a8 8 0 0 1 0 11"/>
+  </symbol>
+  <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 16V4"/>
+    <path d="m7 9 5-5 5 5"/>
+    <path d="M5 20h14"/>
+  </symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4v12"/>
+    <path d="m7 11 5 5 5-5"/>
+    <path d="M5 20h14"/>
+  </symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16"/>
+    <path d="M9 7V4.5h6V7"/>
+    <path d="m6.5 7 .8 12.5h9.4L17.5 7"/>
+    <path d="M10 11v5M14 11v5"/>
+  </symbol>
+</svg>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // === Default starter decks ===
+  const SEED_DECKS = [
+    {
+      id: "somedaytalks-2026-12",
+      name: "somedaytalks 2026-12",
+      words: [
+        { id: "w1", word: "anhedonia", meaning: "쾌감 상실(증)", pos: "[noun]", def: "being unable to feel pleasure in things", example: "Anhedonia can make favorite hobbies feel empty." },
+        { id: "w2", word: "arrogant", meaning: "거만한, 오만한", pos: "[adjective]", def: "thinking you are better or more important than others", example: "His arrogant tone upset the team." },
+        { id: "w3", word: "attunement", meaning: "조율, 알아차림", pos: "[noun]", def: "being aware of and responsive to feelings or needs", example: "A few quiet minutes can improve self-attunement." },
+        { id: "w4", word: "don't take my word for it", meaning: "내 말만 믿지 말고 직접 확인해 보세요", pos: "[expression]", def: "check other sources instead of only believing me", example: "The food is great, but don't take my word for it. Try it." },
+        { id: "w5", word: "doomscrolling", meaning: "둠스크롤링", pos: "[noun]", def: "continuing to scroll through bad news online", example: "Doomscrolling before bed can leave you feeling worried." },
+        { id: "w6", word: "exceptional", meaning: "특출난, 예외적인", pos: "[adjective]", def: "unusually good or different from others", example: "She has an exceptional talent for music." },
+        { id: "w7", word: "go in circles", meaning: "제자리를 맴돌다, 진전이 없다", pos: "[idiom]", def: "to keep repeating something without making progress", example: "We talked for an hour but just went in circles." },
+        { id: "w8", word: "keep score", meaning: "계속 비교하며 따지다", pos: "[idiom]", def: "to keep comparing who has done more or better", example: "Good friends do not keep score." },
+        { id: "w9", word: "let someone off the hook", meaning: "책임을 면하게 해 주다", pos: "[verb phrase]", def: "to allow someone to avoid blame or responsibility", example: "An excuse should not let us off the hook." },
+        { id: "w10", word: "rumination", meaning: "반추", pos: "[noun]", def: "thinking about the same problem again and again", example: "Rumination kept him awake all night." },
+        { id: "w11", word: "suck the joy from", meaning: "즐거움을 빼앗다", pos: "[idiom]", def: "to take away all the fun or happiness", example: "Too much paperwork can suck the joy from teaching." },
+        { id: "w12", word: "tolerate", meaning: "견디다, 받아들이다", pos: "[verb]", def: "to accept or endure something difficult", example: "He is learning to tolerate uncomfortable feelings." }
+      ]
+    },
+    {
+      id: "sample-student",
+      name: "샘플 · 학생 영단어",
+      words: [
+        { id: "s1", word: "achieve", meaning: "성취하다, 이루다", pos: "[verb]", def: "to succeed in reaching a goal", example: "She worked hard to achieve her goal." },
+        { id: "s2", word: "curious", meaning: "궁금한, 호기심 많은", pos: "[adjective]", def: "eager to know or learn something", example: "Children are naturally curious about nature." },
+        { id: "s3", word: "encourage", meaning: "격려하다, 용기를 주다", pos: "[verb]", def: "to give support or confidence", example: "Teachers encourage students to ask questions." },
+        { id: "s4", word: "opportunity", meaning: "기회", pos: "[noun]", def: "a chance to do something good", example: "This trip is a great opportunity to learn." },
+        { id: "s5", word: "patient", meaning: "참을성 있는", pos: "[adjective]", def: "able to wait without getting annoyed", example: "Be patient and try again step by step." },
+        { id: "s6", word: "responsible", meaning: "책임감 있는", pos: "[adjective]", def: "having a duty to take care of something", example: "He is responsible for feeding the dog." },
+        { id: "s7", word: "solution", meaning: "해결책", pos: "[noun]", def: "a way to solve a problem", example: "We finally found a simple solution." },
+        { id: "s8", word: "valuable", meaning: "소중한, 가치 있는", pos: "[adjective]", def: "worth a lot or very useful", example: "Time with family is truly valuable." }
+      ]
+    }
+  ];
+
+  // === Storage helpers (key-per-item so updates never overwrite unrelated keys) ===
+  function safeGet(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      return v === null ? fallback : JSON.parse(v);
+    } catch { return fallback; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  }
+  function safeDel(k) {
+    try { localStorage.removeItem(k); } catch {}
+  }
+
+  function loadDeckIds() {
+    const saved = safeGet("deck_ids", null);
+    if (Array.isArray(saved)) return saved;
+    return SEED_DECKS.map(d => d.id);
+  }
+  function getDeck(id) {
+    const custom = safeGet("deck:" + id, null);
+    if (custom) return custom;
+    return SEED_DECKS.find(d => d.id === id) || null;
+  }
+  function getAllDecks() {
+    const ids = loadDeckIds();
+    const list = [];
+    for (const id of ids) {
+      const d = getDeck(id);
+      if (d) list.push(d);
+    }
+    if (!list.length) return SEED_DECKS.slice();
+    return list;
+  }
+  function saveDeck(deck) {
+    const ids = loadDeckIds();
+    if (!ids.includes(deck.id)) {
+      ids.push(deck.id);
+      safeSet("deck_ids", ids);
+    }
+    safeSet("deck:" + deck.id, deck);
+  }
+  function deleteDeck(id) {
+    const ids = loadDeckIds().filter(x => x !== id);
+    safeSet("deck_ids", ids);
+    safeDel("deck:" + id);
+    safeDel("status:" + id);
+    safeDel("bestMatch:" + id);
+  }
+
+  function getStatusMap(deckId) {
+    return safeGet("status:" + deckId, {}); // { wordId: "known" | "wrong" }
+  }
+  function setWordStatus(deckId, wordId, st) {
+    const map = getStatusMap(deckId);
+    map[wordId] = st;
+    safeSet("status:" + deckId, map);
+  }
+  function getGlobalStats() {
+    return safeGet("global_stats", { sessions: 0, correct: 0, answered: 0, streak: 0, lastDay: "" });
+  }
+  function bumpGlobalStats(isCorrect) {
+    const s = getGlobalStats();
+    const today = new Date().toISOString().slice(0, 10);
+    if (s.lastDay !== today) {
+      const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      s.streak = s.lastDay === y ? s.streak + 1 : 1;
+      s.lastDay = today;
+    }
+    if (typeof isCorrect === "boolean") {
+      s.answered += 1;
+      if (isCorrect) s.correct += 1;
+    }
+    safeSet("global_stats", s);
+  }
+  function finishSession() {
+    const s = getGlobalStats();
+    const today = new Date().toISOString().slice(0, 10);
+    if (s.lastDay !== today) {
+      const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      s.streak = s.lastDay === y ? s.streak + 1 : 1;
+      s.lastDay = today;
+    }
+    s.sessions += 1;
+    safeSet("global_stats", s);
+  }
+
+  // === Speech: real-time OS text-to-speech (Web Speech API) — no audio files, 0 KB MP3 ===
+  // iOS Safari / Android Chrome / desktop notes:
+  //  · The voice list loads asynchronously (voiceschanged + retry timers; Safari can be late).
+  //  · iOS needs a user gesture: the first tap "unlocks" speech with a silent utterance.
+  //  · iOS can drop an utterance queued in the same tick as cancel(), so wait a short beat.
+  //  · Match voices by voiceURI (on iOS voiceURI and name differ, e.g. ...Samantha-compact vs "Samantha").
+  const synth = (typeof window !== "undefined" && "speechSynthesis" in window) ? window.speechSynthesis : null;
+  const RATE_OPTIONS = [0.75, 0.9, 1.0];
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let voiceList = [];        // English voices, best first
+  let voiceRetryTimers = [];
+  let speakSeq = 0;
+  let heldUtterance = null;  // keep a reference (Chrome/Safari may GC an utterance mid-speech)
+  let speechUnlocked = false;
+
+  function isEnglishVoice(v) { return !!v && /^en([-_]|$)/i.test(v.lang || ""); }
+  function isEnUSVoice(v) { return !!v && /^en[-_]US$/i.test(v.lang || ""); }
+  function voiceKey(v) { return (v && (v.voiceURI || v.name)) || ""; }
+  function isEnhancedVoice(v) { return !!v && /(Enhanced|Premium|Neural|Natural)/i.test(v.name || ""); }
+  function voiceScore(v) {
+    if (!isEnglishVoice(v)) return -1000;
+    const n = v.name || "";
+    let s = 0;
+    if (isEnUSVoice(v)) s += 200;          // en-US first
+    if (/Allison/i.test(n)) s += 600;       // preferred en-US voices, in this order
+    if (/Samantha/i.test(n)) s += 550;
+    if (/Google US English/i.test(n)) s += 500;
+    if (isEnhancedVoice(v)) s += 400;       // Enhanced / Premium / Neural
+    if (/Siri/i.test(n)) s += 150;
+    if (/Alex/i.test(n)) s += 120;
+    if (v.localService) s += 30;            // on-device voice keeps working offline
+    if (/en[-_]GB/i.test(v.lang || "")) s += 10;
+    return s;
+  }
+  function refreshVoices() {
+    if (!synth) return voiceList;
+    let list = [];
+    try { list = synth.getVoices() || []; } catch { list = []; }
+    if (list.length) {
+      voiceList = list
+        .filter(isEnglishVoice)
+        .sort((a, b) => voiceScore(b) - voiceScore(a) || String(a.name || "").localeCompare(String(b.name || "")));
+    }
+    return voiceList;
+  }
+  function autoVoice() {
+    if (!voiceList.length) refreshVoices();
+    return voiceList[0] || null;
+  }
+  function pickVoice() {
+    if (state.speechVoiceKey) {
+      if (!voiceList.length) refreshVoices();
+      const found = voiceList.find(v => voiceKey(v) === state.speechVoiceKey);
+      if (found) return found;
+    }
+    return autoVoice();
+  }
+  function voiceShortName() {
+    const v = pickVoice();
+    if (v) {
+      const n = String(v.name || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+      return n.length > 16 ? n.slice(0, 15) + "…" : n;
+    }
+    if (!synth) return "지원 안 함";
+    return voiceList.length ? "기본 음성" : "음성 확인 중";
+  }
+  function formatRate(r) {
+    const n = Number(r);
+    if (n === 1) return "1.0x";
+    if (n === 0.75) return "0.75x";
+    if (n === 0.9) return "0.9x";
+    return n + "x";
+  }
+  function buildVoiceOptions() {
+    const auto = autoVoice();
+    const autoLabel = auto ? `${auto.name} (${auto.lang})` : "기본 영어 음성";
+    const cur = state.speechVoiceKey || "";
+    const parts = [`<option value="">자동 추천 — ${esc(autoLabel)}</option>`];
+    for (const v of voiceList) {
+      const k = voiceKey(v);
+      const label = `${v.name} (${v.lang})${isEnhancedVoice(v) ? " ★고음질" : ""}`;
+      parts.push(`<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(label)}</option>`);
+    }
+    return parts.join("");
+  }
+  function voiceStatusNote() {
+    if (!synth) return "이 브라우저는 음성 읽기(speechSynthesis)를 지원하지 않아요.";
+    if (!voiceList.length) return "음성 목록을 불러오는 중이에요. 아이폰은 첫 재생 뒤에 목록이 채워질 수 있어요.";
+    if (state.speechVoiceKey && !voiceList.some(v => voiceKey(v) === state.speechVoiceKey)) {
+      return "저장해 둔 음성은 이 기기에 없어서 자동 추천 음성으로 재생해요.";
+    }
+    const extra = IS_IOS ? " 아이폰은 같은 언어(en-US) 음성 중 한 가지가 적용될 수 있어요." : "";
+    return `영어 음성 ${voiceList.length}개를 찾았어요.${extra} 무음 스위치를 켜면 발음이 안 들릴 수 있어요.`;
+  }
+  function updateSpeechUi() {
+    refreshVoices();
+    const lab = document.getElementById("speech-pill-label");
+    if (lab) lab.textContent = `발음 ${formatRate(state.speechRate)} · ${voiceShortName()}`;
+    const note = document.getElementById("voice-status-note");
+    if (note) note.textContent = voiceStatusNote();
+    const sel = document.getElementById("voice-select");
+    if (sel) {
+      sel.innerHTML = buildVoiceOptions();
+      const cur = state.speechVoiceKey || "";
+      sel.value = voiceList.some(v => voiceKey(v) === cur) ? cur : "";
+    }
+  }
+  function scheduleVoiceRefresh() {
+    voiceRetryTimers.forEach(clearTimeout);
+    voiceRetryTimers = [300, 800, 1600, 3200].map(ms => setTimeout(updateSpeechUi, ms));
+  }
+  function initSpeech() {
+    if (!synth) return;
+    refreshVoices();
+    try {
+      if (typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", updateSpeechUi);
+      else synth.onvoiceschanged = updateSpeechUi;
+    } catch {}
+    scheduleVoiceRefresh();
+  }
+  function unlockSpeech() {
+    if (speechUnlocked || !synth) return;
+    speechUnlocked = true;
+    try {
+      // iOS Safari: a silent utterance inside the first user gesture wakes the speech engine.
+      const warm = new SpeechSynthesisUtterance("a");
+      warm.volume = 0;
+      warm.rate = 1;
+      warm.lang = "en-US";
+      heldUtterance = warm;
+      refreshVoices();
+      synth.speak(warm);
+    } catch {}
+  }
+  function speak(text) {
+    const clean = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    if (!synth) { showToast("이 브라우저는 음성 읽기를 지원하지 않아요"); return; }
+    refreshVoices();
+    const seq = ++speakSeq;
+    const wasBusy = !!(synth.speaking || synth.pending);
+    try { synth.cancel(); } catch {}
+    // iOS Safari can swallow an utterance spoken in the same tick as cancel(), so wait a
+    // short beat (longer when something was playing) and skip superseded calls.
+    const delay = wasBusy ? (IS_IOS ? 110 : 70) : (IS_IOS ? 50 : 30);
+    setTimeout(() => {
+      if (seq !== speakSeq) return;
+      try {
+        if (synth.paused) synth.resume();
+        const u = new SpeechSynthesisUtterance(clean);
+        const v = pickVoice();
+        if (v) { u.voice = v; u.lang = v.lang || "en-US"; } else { u.lang = "en-US"; }
+        u.rate = state.speechRate;
+        u.pitch = 1;
+        u.volume = 1;
+        u.onerror = () => {};
+        heldUtterance = u;
+        synth.speak(u);
+      } catch {}
+    }, delay);
+  }
+
+  // === Utilities ===
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function parseBulkWords(raw) {
+    const lines = String(raw || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i];
+      if (/^(word|단어)\s*[\t,|]/i.test(line) && i === 0) continue; // skip header
+      let parts;
+      if (line.includes("\t")) parts = line.split("\t");
+      else if (line.includes("|")) parts = line.split("|");
+      else if (line.includes(" - ")) parts = line.split(" - ");
+      else if (line.includes(",")) {
+        // simple CSV split supporting quotes
+        parts = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || line.split(",");
+        parts = parts.map(p => p.replace(/^"|"$/g, ""));
+      } else {
+        continue;
+      }
+      parts = parts.map(p => p.trim());
+      if (parts.length < 2 || !parts[0] || !parts[1]) continue;
+      out.push({
+        id: "u" + Date.now().toString(36) + "_" + i,
+        word: parts[0],
+        meaning: parts[1],
+        pos: parts[2] ? (parts[2].startsWith("[") ? parts[2] : `[${parts[2]}]`) : "",
+        def: parts[3] || "",
+        example: parts[4] || ""
+      });
+    }
+    return out;
+  }
+
+
+  // === Backup / restore (JSON export + import) ===
+  function buildBackup() {
+    const decks = getAllDecks();
+    const status = {};
+    const bestMatch = {};
+    decks.forEach(d => {
+      const st = getStatusMap(d.id);
+      if (Object.keys(st).length) status[d.id] = st;
+      const b = safeGet("bestMatch:" + d.id, null);
+      if (b !== null) bestMatch[d.id] = b;
+    });
+    return {
+      app: "vocab-quiz-pwa",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      decks,
+      status,
+      bestMatch,
+      globalStats: getGlobalStats(),
+      settings: { speechRate: state.speechRate, speechVoiceKey: state.speechVoiceKey }
+    };
+  }
+  function exportBackup() {
+    try {
+      const data = buildBackup();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const d = new Date();
+      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      a.href = url;
+      a.download = `vocab-quiz-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1500);
+      showToast(`백업 파일을 만들었어요 (단어장 ${data.decks.length}개)`);
+    } catch (err) {
+      showToast("백업 파일을 만들지 못했어요");
+    }
+  }
+  function sanitizeBackup(raw) {
+    let data;
+    try { data = JSON.parse(raw); } catch { return null; }
+    if (!data || typeof data !== "object") return null;
+    const decksIn = Array.isArray(data) ? data : data.decks;
+    if (!Array.isArray(decksIn)) return null;
+    const cleanDecks = [];
+    const seenIds = new Set();
+    decksIn.forEach((d, i) => {
+      if (!d || typeof d !== "object" || !Array.isArray(d.words)) return;
+      const id = String(d.id || ("imp_" + i)).slice(0, 80);
+      if (seenIds.has(id)) return;
+      seenIds.add(id);
+      const words = [];
+      d.words.forEach((w, j) => {
+        if (!w || typeof w !== "object") return;
+        const word = String(w.word == null ? "" : w.word).trim();
+        const meaning = String(w.meaning == null ? "" : w.meaning).trim();
+        if (!word || !meaning) return;
+        words.push({
+          id: String(w.id || `iw_${i}_${j}`),
+          word,
+          meaning,
+          pos: String(w.pos || ""),
+          def: String(w.def || ""),
+          example: String(w.example || "")
+        });
+      });
+      if (!words.length) return;
+      cleanDecks.push({ id, name: String(d.name || "불러온 단어장").slice(0, 80), words });
+    });
+    if (!cleanDecks.length) return null;
+
+    const cleanStatus = obj => {
+      const out = {};
+      if (obj && typeof obj === "object") {
+        for (const k of Object.keys(obj)) {
+          const v = obj[k];
+          if (v === "known" || v === "wrong") out[k] = v;
+        }
+      }
+      return out;
+    };
+    const status = {};
+    if (data.status && typeof data.status === "object") {
+      for (const id of Object.keys(data.status)) status[id] = cleanStatus(data.status[id]);
+    }
+    const bestMatch = {};
+    if (data.bestMatch && typeof data.bestMatch === "object") {
+      for (const id of Object.keys(data.bestMatch)) {
+        const n = Number(data.bestMatch[id]);
+        if (isFinite(n) && n > 0) bestMatch[id] = n;
+      }
+    }
+    let globalStats = null;
+    if (data.globalStats && typeof data.globalStats === "object") {
+      const g = data.globalStats;
+      globalStats = {
+        sessions: Math.max(0, Math.floor(Number(g.sessions) || 0)),
+        correct: Math.max(0, Math.floor(Number(g.correct) || 0)),
+        answered: Math.max(0, Math.floor(Number(g.answered) || 0)),
+        streak: Math.max(0, Math.floor(Number(g.streak) || 0)),
+        lastDay: typeof g.lastDay === "string" ? g.lastDay.slice(0, 10) : ""
+      };
+    }
+    const settings = {};
+    if (data.settings && typeof data.settings === "object") {
+      const r = Number(data.settings.speechRate);
+      if (isFinite(r) && r >= 0.5 && r <= 1.5) settings.speechRate = r;
+      if (typeof data.settings.speechVoiceKey === "string") settings.speechVoiceKey = data.settings.speechVoiceKey.slice(0, 200);
+    }
+    return { decks: cleanDecks, status, bestMatch, globalStats, settings };
+  }
+  function applyBackup(imp) {
+    imp.decks.forEach(d => saveDeck(d));
+    Object.keys(imp.status).forEach(id => {
+      const cur = getStatusMap(id);
+      Object.assign(cur, imp.status[id]);
+      safeSet("status:" + id, cur);
+    });
+    Object.keys(imp.bestMatch).forEach(id => {
+      const cur = safeGet("bestMatch:" + id, null);
+      if (cur === null || imp.bestMatch[id] < cur) safeSet("bestMatch:" + id, imp.bestMatch[id]);
+    });
+    if (imp.globalStats) {
+      const cur = getGlobalStats();
+      const impG = imp.globalStats;
+      const merged = {
+        sessions: Math.max(cur.sessions || 0, impG.sessions),
+        correct: Math.max(cur.correct || 0, impG.correct),
+        answered: Math.max(cur.answered || 0, impG.answered),
+        streak: cur.streak || 0,
+        lastDay: cur.lastDay || ""
+      };
+      if ((impG.lastDay || "") > (merged.lastDay || "")) {
+        merged.lastDay = impG.lastDay;
+        merged.streak = impG.streak;
+      }
+      safeSet("global_stats", merged);
+    }
+    if (imp.settings) {
+      if (typeof imp.settings.speechRate === "number") {
+        state.speechRate = imp.settings.speechRate;
+        safeSet("speech_rate", state.speechRate);
+      }
+      if (typeof imp.settings.speechVoiceKey === "string" && imp.settings.speechVoiceKey) {
+        state.speechVoiceKey = imp.settings.speechVoiceKey;
+        safeSet("speech_voice", state.speechVoiceKey);
+      }
+    }
+    if (!getAllDecks().some(d => d.id === state.deckId)) {
+      state.deckId = imp.decks[0].id;
+      sessionStorage.setItem("active_deck", state.deckId);
+    }
+  }
+
+  // === App state (device-only UI state in memory/session) ===
+  const savedPrefs = safeGet("prefs", null) || {};
+  const savedSpeechRate = Number(safeGet("speech_rate", 0.9));
+  const decks0 = getAllDecks();
+  const state = {
+    tab: "study",
+    deckId: sessionStorage.getItem("active_deck") || decks0[0].id,
+    mode: null, // null | flash | quiz | match | write | test
+    dir: savedPrefs.dir === "ko-en" ? "ko-en" : "en-ko", // en-ko | ko-en
+    shuffleOn: !!savedPrefs.shuffleOn,
+    onlyWrong: false,
+    speechOpen: false,
+    speechRate: (isFinite(savedSpeechRate) && savedSpeechRate >= 0.5 && savedSpeechRate <= 1.5) ? savedSpeechRate : 0.9,
+    speechVoiceKey: safeGet("speech_voice", "") || "",
+    pendingImport: null,
+    // session state
+    queue: [],
+    idx: 0,
+    flipped: false,
+    results: [],
+    answered: false,
+    selectedOpt: null,
+    options: [],
+    writeVal: "",
+    writeHint: false,
+    writeCorrect: null,
+    // match state
+    matchTiles: [],
+    matchSel: null,
+    matchDone: 0,
+    matchTotal: 0,
+    matchStart: 0,
+    matchElapsed: 0,
+    matchTimerId: null,
+    matchLock: false,
+    // manage decks
+    newDeckName: "",
+    bulkText: "",
+    previewWords: [],
+    confirmDeleteDeck: null,
+    addingWord: false,
+    addW: { word: "", meaning: "", pos: "", def: "", example: "" }
+  };
+
+  function savePrefs() {
+    safeSet("prefs", { dir: state.dir, shuffleOn: state.shuffleOn });
+  }
+
+  function currentDeck() {
+    const all = getAllDecks();
+    const found = all.find(d => d.id === state.deckId) || all[0];
+    state.deckId = found.id;
+    sessionStorage.setItem("active_deck", found.id);
+    return found;
+  }
+
+  function buildQueue(deck, onlyWrong) {
+    const st = getStatusMap(deck.id);
+    let list = onlyWrong ? deck.words.filter(w => st[w.id] === "wrong") : deck.words.slice();
+    if (!list.length) list = deck.words.slice();
+    if (state.shuffleOn) list = shuffle(list);
+    return list;
+  }
+
+  function stopMatchTimer() {
+    if (state.matchTimerId) {
+      clearInterval(state.matchTimerId);
+      state.matchTimerId = null;
+    }
+  }
+
+  function startMode(mode, onlyWrong = false) {
+    stopMatchTimer();
+    const deck = currentDeck();
+    if (!deck.words.length) {
+      showToast("먼저 단어를 추가해 주세요!");
+      return;
+    }
+    state.mode = mode;
+    state.onlyWrong = onlyWrong;
+    state.queue = buildQueue(deck, onlyWrong);
+    state.idx = 0;
+    state.results = [];
+    state.flipped = false;
+    state.answered = false;
+    state.selectedOpt = null;
+    state.writeVal = "";
+    state.writeHint = false;
+    state.writeCorrect = null;
+
+    if (mode === "quiz" || mode === "test") {
+      prepareOptions();
+    } else if (mode === "match") {
+      initMatch(deck, onlyWrong);
+    }
+    render();
+  }
+
+  function prepareOptions() {
+    const deck = currentDeck();
+    const item = state.queue[state.idx];
+    if (!item) return;
+    const isEnKo = state.dir === "en-ko";
+    const others = shuffle(deck.words.filter(w => w.id !== item.id)).slice(0, 3);
+    const pool = shuffle([item, ...others]);
+    state.options = pool.map(w => ({
+      id: w.id,
+      label: isEnKo ? w.meaning : w.word
+    }));
+  }
+
+  function initMatch(deck, onlyWrong) {
+    const st = getStatusMap(deck.id);
+    let src = onlyWrong ? deck.words.filter(w => st[w.id] === "wrong") : deck.words.slice();
+    if (!src.length) src = deck.words.slice();
+    src = shuffle(src).slice(0, 6);
+    const tiles = [];
+    src.forEach(w => {
+      tiles.push({ tid: "e_" + w.id, wid: w.id, lang: "en", text: w.word, matched: false });
+      tiles.push({ tid: "k_" + w.id, wid: w.id, lang: "ko", text: w.meaning, matched: false });
+    });
+    state.matchTiles = shuffle(tiles);
+    state.matchSel = null;
+    state.matchDone = 0;
+    state.matchTotal = src.length;
+    state.matchStart = Date.now();
+    state.matchElapsed = 0;
+    state.matchLock = false;
+    state.matchTimerId = setInterval(() => {
+      state.matchElapsed = (Date.now() - state.matchStart) / 1000;
+      const el = document.getElementById("match-timer");
+      if (el) el.textContent = formatSec(state.matchElapsed);
+    }, 100);
+  }
+
+  function formatSec(sec) {
+    return sec.toFixed(1) + "초";
+  }
+
+  // === Rendering ===
+  const app = document.getElementById("app");
+
+  function render() {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+    });
+    if (state.tab === "study") {
+      if (!state.mode) renderHome();
+      else if (state.mode === "flash") renderFlash();
+      else if (state.mode === "quiz") renderQuiz(false);
+      else if (state.mode === "write") renderWrite();
+      else if (state.mode === "test") renderTest();
+      else if (state.mode === "match") renderMatch();
+    } else if (state.tab === "decks") {
+      renderDecks();
+    } else {
+      renderStats();
+    }
+  }
+
+  function renderDeckStrip() {
+    const all = getAllDecks();
+    return `
+      <div class="deck-strip-wrap">
+        <div class="deck-strip">
+          ${all.map(d => `
+            <button class="deck-chip ${d.id === state.deckId ? "active" : ""}" data-select-deck="${esc(d.id)}">
+              <span>${esc(d.name)}</span>
+              <span class="cnt">${d.words.length}</span>
+            </button>
+          `).join("")}
+          <button class="deck-chip add-chip" data-go-decks>
+            <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+            <span>새 단어장</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSpeechPanel() {
+    return `
+      <div class="speech-panel">
+        <div class="speech-row" style="margin-bottom:10px;">
+          <span class="speech-label">발음 속도</span>
+          <div class="rate-group">
+            ${RATE_OPTIONS.map(r => `<button class="rate-btn ${Math.abs(state.speechRate - r) < 0.001 ? "on" : ""}" data-set-rate="${r}">${formatRate(r)}</button>`).join("")}
+          </div>
+        </div>
+        <label class="field-label" for="voice-select" style="margin-top:0;">영어 음성</label>
+        <div class="speech-row" style="align-items:stretch;">
+          <select class="select-input" id="voice-select" aria-label="영어 음성 선택">${buildVoiceOptions()}</select>
+          <button class="icon-btn" data-test-voice aria-label="미리 듣기" style="min-width:48px;min-height:48px;background:var(--primary-soft);color:var(--primary);">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+          </button>
+        </div>
+        <p class="helper-note" id="voice-status-note">${esc(voiceStatusNote())}</p>
+      </div>
+    `;
+  }
+
+  function renderHome() {
+    const deck = currentDeck();
+    const st = getStatusMap(deck.id);
+    const known = deck.words.filter(w => st[w.id] === "known").length;
+    const wrong = deck.words.filter(w => st[w.id] === "wrong").length;
+    const pct = deck.words.length ? Math.round((known / deck.words.length) * 100) : 0;
+    const gs = getGlobalStats();
+    const best = safeGet("bestMatch:" + deck.id, null);
+
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="brand">
+          <h1>우리집 단어 퀴즈</h1>
+          <span class="sub">광고 없음</span>
+        </div>
+        <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+      </div>
+
+      ${renderDeckStrip()}
+
+      <div class="hero-summary">
+        <div class="hero-top">
+          <div>
+            <div class="hero-deck-name">${esc(deck.name)}</div>
+            <div class="hero-meta">전체 ${deck.words.length}개 · 외움 ${known} · 복습 ${wrong}${best ? ` · 짝맞추기 최고 ${formatSec(best)}` : ""}</div>
+          </div>
+          <div class="hero-pct">${pct}%</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+
+      ${wrong > 0 ? `
+        <div class="review-banner">
+          <span>헷갈렸던 단어 ${wrong}개가 있어요</span>
+          <button data-start="quiz" data-only-wrong="1">오답만 퀴즈</button>
+        </div>
+      ` : ""}
+
+      <div class="toolbar-row">
+        <button class="pill-toggle ${state.dir === "en-ko" ? "on" : ""}" data-toggle-dir>
+          ${state.dir === "en-ko" ? "영어 → 한글" : "한글 → 영어"}
+        </button>
+        <button class="pill-toggle ${state.shuffleOn ? "on" : ""}" data-toggle-shuffle>
+          순서 섞기 ${state.shuffleOn ? "ON" : "OFF"}
+        </button>
+        <button class="pill-toggle ${state.speechOpen ? "on" : ""}" data-toggle-speech>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-volume"></use></svg>
+          <span id="speech-pill-label">발음 ${formatRate(state.speechRate)} · ${esc(voiceShortName())}</span>
+        </button>
+      </div>
+      ${state.speechOpen ? renderSpeechPanel() : ""}
+
+      <div class="mode-grid">
+        <button class="mode-btn" data-start="flash">
+          <svg class="m-icon" aria-hidden="true"><use href="#glyph-book"></use></svg>
+          <div>
+            <div class="m-title">플래시카드</div>
+            <div class="m-desc">눌러서 뒤집고 발음 듣기</div>
+          </div>
+        </button>
+        <button class="mode-btn m-quiz" data-start="quiz">
+          <svg class="m-icon" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
+          <div>
+            <div class="m-title">4지선다 퀴즈</div>
+            <div class="m-desc">빠르게 고르며 암기 체크</div>
+          </div>
+        </button>
+        <button class="mode-btn m-match" data-start="match">
+          <svg class="m-icon" aria-hidden="true"><use href="#glyph-grid"></use></svg>
+          <div>
+            <div class="m-title">짝맞추기</div>
+            <div class="m-desc">시간 재며 게임처럼</div>
+          </div>
+        </button>
+        <button class="mode-btn m-write" data-start="write">
+          <svg class="m-icon" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+          <div>
+            <div class="m-title">스펠링 쓰기</div>
+            <div class="m-desc">뜻 보고 영단어 직접 입력</div>
+          </div>
+        </button>
+        <button class="mode-btn m-test wide-span" data-start="test">
+          <svg class="m-icon" aria-hidden="true"><use href="#glyph-target"></use></svg>
+          <div>
+            <div class="m-title">실전 테스트</div>
+            <div class="m-desc">객관식+주관식 혼합 채점</div>
+          </div>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderFlash() {
+    const deck = currentDeck();
+    if (state.idx >= state.queue.length) {
+      finishSession();
+      renderResult("플래시카드", state.results);
+      return;
+    }
+    const item = state.queue[state.idx];
+    const isEnKo = state.dir === "en-ko";
+    const frontText = isEnKo ? item.word : item.meaning;
+    const pct = Math.round(((state.idx) / state.queue.length) * 100);
+
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+        <div class="study-title">${esc(deck.name)}</div>
+        <div class="study-count">${state.idx + 1} / ${state.queue.length}</div>
+      </div>
+      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div class="card-scene">
+        <div class="flashcard ${state.flipped ? "flipped" : ""}" id="flashcard">
+          <div class="card-face card-front">
+            <div class="face-top">
+              <span class="pos-badge">${esc(item.pos || (isEnKo ? "단어" : "뜻"))}</span>
+              ${isEnKo ? `<button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>` : `<span></span>`}
+            </div>
+            <div class="face-word">${esc(frontText)}</div>
+            <div class="tap-hint">카드를 탭하면 뒷면이 보여요</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="face-top">
+              <span class="pos-badge">${esc(item.pos || "정답")}</span>
+              <button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>
+            </div>
+            <div>
+              <div class="face-meaning">${esc(isEnKo ? item.meaning : item.word)}</div>
+              ${item.def ? `<div class="face-def">${esc(item.def)}</div>` : ""}
+              ${item.example ? `
+                <div class="face-ex">
+                  <span>ex) ${esc(item.example)}</span>
+                  <button class="speak-btn" style="min-width:36px;min-height:36px;" data-speak="${esc(item.example)}" aria-label="예문 듣기"><svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-play"></use></svg></button>
+                </div>
+              ` : ""}
+            </div>
+            <div class="tap-hint">알아요 / 다시 보기 버튼으로 넘겨요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-actions">
+        <button class="btn-lg btn-bad" data-fc-grade="wrong">다시 보기</button>
+        <button class="btn-lg btn-good" data-fc-grade="known">알아요</button>
+      </div>
+    `;
+  }
+
+  function renderQuiz(isMixed) {
+    const deck = currentDeck();
+    if (state.idx >= state.queue.length) {
+      finishSession();
+      renderResult(isMixed ? "실전 테스트" : "4지선다 퀴즈", state.results);
+      return;
+    }
+    const item = state.queue[state.idx];
+    const isEnKo = state.dir === "en-ko";
+    const pct = Math.round(((state.idx) / state.queue.length) * 100);
+
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+        <div class="study-title">${isMixed ? "실전 테스트" : "4지선다 퀴즈"}</div>
+        <div class="study-count">${state.idx + 1} / ${state.queue.length}</div>
+      </div>
+      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div class="q-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="pos-badge">${esc(item.pos || "단어")}</span>
+          ${isEnKo || state.answered
+            ? `<button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>`
+            : `<span style="width:44px;height:44px;"></span>`}
+        </div>
+        <div class="q-word">${esc(isEnKo ? item.word : item.meaning)}</div>
+        <div class="q-sub">${isEnKo ? "알맞은 한글 뜻을 골라 주세요" : "알맞은 영단어를 골라 주세요"}</div>
+      </div>
+
+      <div class="options">
+        ${state.options.map((opt, i) => {
+          let cls = "";
+          if (state.answered) {
+            if (opt.id === item.id) cls = "correct";
+            else if (opt.id === state.selectedOpt) cls = "wrong";
+          }
+          return `
+            <button class="opt-btn ${cls}" data-pick-opt="${esc(opt.id)}" ${state.answered ? "disabled" : ""}>
+              <span class="opt-num">${i + 1}</span>
+              <span>${esc(opt.label)}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      ${state.answered ? `
+        ${item.example ? `<div class="helper-note" style="margin-bottom:12px;text-align:center;">ex) ${esc(item.example)}</div>` : ""}
+        <button class="btn-lg btn-primary" data-next-q>다음 문제</button>
+      ` : ""}
+    `;
+  }
+
+  function renderWrite() {
+    const deck = currentDeck();
+    if (state.idx >= state.queue.length) {
+      finishSession();
+      renderResult("스펠링 쓰기", state.results);
+      return;
+    }
+    const item = state.queue[state.idx];
+    const pct = Math.round(((state.idx) / state.queue.length) * 100);
+    const hint = item.word.slice(0, Math.min(2, item.word.length)) + "… (" + item.word.length + "자)";
+
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+        <div class="study-title">스펠링 쓰기</div>
+        <div class="study-count">${state.idx + 1} / ${state.queue.length}</div>
+      </div>
+      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div class="q-card">
+        <span class="pos-badge">${esc(item.pos || "영단어 입력")}</span>
+        <div class="q-word">${esc(item.meaning)}</div>
+        ${item.def ? `<div class="q-sub">${esc(item.def)}</div>` : ""}
+        ${state.writeHint ? `<div class="q-sub" style="margin-top:8px;color:var(--amber);font-weight:700;">힌트: ${esc(hint)}</div>` : ""}
+      </div>
+
+      <form id="write-form">
+        <input class="write-input ${state.answered ? (state.writeCorrect ? "ok" : "no") : ""}"
+               id="write-input"
+               type="text"
+               autocomplete="off"
+               autocapitalize="off"
+               spellcheck="false"
+               placeholder="영단어 또는 표현 입력"
+               value="${esc(state.writeVal)}"
+               ${state.answered ? "disabled" : ""}>
+
+        ${state.answered ? `
+          <div class="feedback-box ${state.writeCorrect ? "ok" : "no"}">
+            ${state.writeCorrect ? "정답이에요! 🎉" : `아쉬워요! 정답: ${esc(item.word)}`}
+          </div>
+          <button type="button" class="btn-lg btn-primary" data-next-q>다음 문제</button>
+        ` : `
+          <div class="fc-actions">
+            <button type="button" class="btn-lg btn-soft" data-show-hint>힌트 보기</button>
+            <button type="submit" class="btn-lg btn-primary">정답 확인</button>
+          </div>
+        `}
+      </form>
+    `;
+    const inp = document.getElementById("write-input");
+    if (inp && !state.answered) inp.focus();
+  }
+
+  function renderTest() {
+    // Alternate quiz (even) and write (odd)
+    if (state.idx % 2 === 1) renderWrite();
+    else renderQuiz(true);
+  }
+
+  function renderMatch() {
+    const deck = currentDeck();
+    if (state.matchDone >= state.matchTotal) {
+      stopMatchTimer();
+      const best = safeGet("bestMatch:" + deck.id, null);
+      const isNewBest = best === null || state.matchElapsed < best;
+      if (isNewBest) safeSet("bestMatch:" + deck.id, Number(state.matchElapsed.toFixed(1)));
+      finishSession();
+      app.innerHTML = `
+        <div class="study-bar">
+          <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+          <div class="study-title">짝맞추기 완료!</div>
+          <div class="study-count"></div>
+        </div>
+        <div class="result-card">
+          <div style="font-size:15px;font-weight:700;color:var(--good);">${isNewBest ? "🏆 새 최고 기록!" : "잘하셨어요!"}</div>
+          <div class="result-score">${formatSec(state.matchElapsed)}</div>
+          <div class="hero-meta">${state.matchTotal}쌍 모두 맞혔어요</div>
+        </div>
+        <div class="fc-actions">
+          <button class="btn-lg btn-soft" data-home>홈으로</button>
+          <button class="btn-lg btn-primary" data-start="match">다시 도전</button>
+        </div>
+      `;
+      return;
+    }
+
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+        <div class="study-title">짝맞추기</div>
+        <div class="study-count">${state.matchDone} / ${state.matchTotal}</div>
+      </div>
+      <div class="match-stats">
+        <span>같은 뜻의 영어·한글 짝을 누르세요</span>
+        <span class="match-timer" id="match-timer">${formatSec(state.matchElapsed)}</span>
+      </div>
+      <div class="match-grid">
+        ${state.matchTiles.map(t => `
+          <button class="match-tile ${t.matched ? "matched" : ""} ${state.matchSel === t.tid ? "selected" : ""}" data-tile="${esc(t.tid)}">
+            ${esc(t.text)}
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderResult(title, results) {
+    const okCnt = results.filter(r => r.ok).length;
+    const wrongItems = results.filter(r => !r.ok);
+    const pct = results.length ? Math.round((okCnt / results.length) * 100) : 0;
+
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
+        <div class="study-title">${esc(title)} 결과</div>
+        <div class="study-count"></div>
+      </div>
+      <div class="result-card">
+        <div class="hero-meta">점수</div>
+        <div class="result-score">${okCnt} / ${results.length}</div>
+        <div style="font-weight:700;color:${pct >= 80 ? "var(--good)" : "var(--amber)"};">${pct}% 정답</div>
+        <div class="result-list">
+          ${results.map(r => `
+            <div class="result-item ${r.ok ? "ok" : "no"}">
+              <strong>${esc(r.word)}</strong>
+              <span style="color:var(--muted);">${esc(r.meaning)}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div class="fc-actions">
+        <button class="btn-lg btn-soft" data-home>홈으로</button>
+        ${wrongItems.length
+          ? `<button class="btn-lg btn-primary" data-start="${esc(state.mode === "test" ? "quiz" : state.mode)}" data-only-wrong="1">틀린 ${wrongItems.length}개 다시</button>`
+          : `<button class="btn-lg btn-primary" data-start="${esc(state.mode)}">한 번 더</button>`}
+      </div>
+    `;
+  }
+
+  function renderDecks() {
+    const deck = currentDeck();
+    const all = getAllDecks();
+
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="brand">
+          <h1>단어장 관리</h1>
+          <span class="sub">총 ${all.length}개</span>
+        </div>
+      </div>
+
+      ${renderDeckStrip()}
+
+      <div class="panel">
+        <h2>+ 새 단어장 한 번에 올리기</h2>
+        <label class="field-label" for="new-deck-name">단어장 이름</label>
+        <input class="text-input" id="new-deck-name" placeholder="예: 중1 1학기 중간고사 / Unit 3" value="${esc(state.newDeckName)}">
+
+        <label class="field-label" for="bulk-text">단어 붙여넣기 (엑셀 · 메모장 · 카톡 그대로!)</label>
+        <textarea class="text-area" id="bulk-text" placeholder="apple, 사과&#10;achieve, 성취하다, verb, to reach a goal, She worked hard.&#10;curious	호기심 많은	adj">${esc(state.bulkText)}</textarea>
+        <p class="helper-note">한 줄에 하나씩 <strong>단어, 뜻</strong> (또는 탭·<code>|</code>·<code> - </code> 구분). 품사·영어뜻·예문까지 넣어도 자동 인식해요.</p>
+
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <label class="file-btn">
+            <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+            CSV·TXT 파일 불러오기
+            <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/plain,text/csv">
+          </label>
+          <button class="btn-lg btn-soft" style="flex:1;min-height:44px;font-size:14px;" data-preview-bulk>미리보기</button>
+        </div>
+
+        ${state.previewWords.length ? `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="font-size:13.5px;font-weight:700;color:var(--good);margin-bottom:8px;">인식된 단어 ${state.previewWords.length}개</div>
+            ${state.previewWords.slice(0, 5).map(w => `<div style="font-size:13.5px;margin-bottom:4px;"><strong>${esc(w.word)}</strong> — ${esc(w.meaning)}</div>`).join("")}
+            ${state.previewWords.length > 5 ? `<div class="helper-note">외 ${state.previewWords.length - 5}개 더 있음</div>` : ""}
+            <button class="btn-lg btn-primary" style="margin-top:10px;min-height:48px;" data-create-deck>이대로 단어장 만들기</button>
+          </div>
+        ` : ""}
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">${esc(deck.name)} (${deck.words.length})</h2>
+          <button class="pill-toggle on" data-toggle-add-word>+ 단어 1개 추가</button>
+        </div>
+
+        ${state.addingWord ? `
+          <div style="background:var(--surface-2);padding:12px;border-radius:14px;margin-bottom:12px;">
+            <input class="text-input" id="aw-word" placeholder="영단어 (필수)" value="${esc(state.addW.word)}" style="margin-bottom:7px;">
+            <input class="text-input" id="aw-mean" placeholder="한글 뜻 (필수)" value="${esc(state.addW.meaning)}" style="margin-bottom:7px;">
+            <input class="text-input" id="aw-pos" placeholder="품사 (선택, 예: noun)" value="${esc(state.addW.pos)}" style="margin-bottom:7px;">
+            <input class="text-input" id="aw-ex" placeholder="예문 (선택)" value="${esc(state.addW.example)}" style="margin-bottom:8px;">
+            <button class="btn-lg btn-primary" style="min-height:44px;font-size:15px;" data-save-word>추가하기</button>
+          </div>
+        ` : ""}
+
+        ${deck.words.map(w => `
+          <div class="word-row">
+            <div>
+              <div class="w-main">${esc(w.word)} <span style="font-size:12px;color:var(--muted);font-weight:600;">${esc(w.pos || "")}</span></div>
+              <div class="w-mean">${esc(w.meaning)}</div>
+              ${w.example ? `<div class="w-meta">ex) ${esc(w.example)}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="icon-btn" data-speak="${esc(w.word)}" aria-label="발음"><svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-play"></use></svg></button>
+              <button class="icon-btn danger" data-del-word="${esc(w.id)}" aria-label="삭제"><svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-trash"></use></svg></button>
+            </div>
+          </div>
+        `).join("")}
+
+        ${all.length > 1 ? `
+          <div style="margin-top:14px;">
+            ${state.confirmDeleteDeck === deck.id ? `
+              <div class="confirm-bar">
+                <span>이 단어장을 삭제할까요?</span>
+                <div style="display:flex;gap:6px;">
+                  <button data-cancel-del-deck style="padding:6px 10px;border-radius:8px;background:var(--surface);color:var(--text);">취소</button>
+                  <button data-confirm-del-deck="${esc(deck.id)}" style="padding:6px 10px;border-radius:8px;background:var(--bad);color:#FFF;">삭제</button>
+                </div>
+              </div>
+            ` : `
+              <button class="btn-lg btn-bad" style="width:100%;min-height:46px;font-size:14.5px;" data-ask-del-deck="${esc(deck.id)}">이 단어장 삭제</button>
+            `}
+          </div>
+        ` : ""}
+      </div>
+
+      ${renderBackupPanel()}
+    `;
+  }
+
+  function renderBackupPanel() {
+    const p = state.pendingImport;
+    return `
+      <div class="panel">
+        <h2>백업 · 복원</h2>
+        <p class="helper-note" style="margin-top:0;">단어장·학습 기록·발음 설정을 JSON 파일 하나로 저장해 두었다가, 기기를 바꾸거나 데이터를 지웠을 때 되돌릴 수 있어요.</p>
+        <div class="backup-actions">
+          <button class="btn-lg btn-soft" data-export-backup>
+            <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            JSON 백업 내보내기
+          </button>
+          <label class="file-btn">
+            <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+            JSON 백업 불러오기
+            <input type="file" id="json-file" accept=".json,application/json">
+          </label>
+        </div>
+        ${p ? `
+          <div class="import-confirm">
+            <div>${esc(p.summary)}</div>
+            <div style="display:flex;gap:6px;">
+              <button data-cancel-import>취소</button>
+              <button class="solid" data-confirm-import>불러오기</button>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderStats() {
+    const gs = getGlobalStats();
+    const acc = gs.answered ? Math.round((gs.correct / gs.answered) * 100) : 0;
+    const all = getAllDecks();
+
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="brand">
+          <h1>학습 기록</h1>
+        </div>
+        <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val">${gs.sessions || 0}</div>
+          <div class="stat-lbl">완료한 학습</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">${acc}%</div>
+          <div class="stat-lbl">누적 정답률</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">${gs.answered || 0}</div>
+          <div class="stat-lbl">푼 문제 수</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">${all.reduce((s, d) => s + d.words.length, 0)}</div>
+          <div class="stat-lbl">전체 저장 단어</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>단어장별 암기 현황</h2>
+        ${all.map(d => {
+          const st = getStatusMap(d.id);
+          const known = d.words.filter(w => st[w.id] === "known").length;
+          const pct = d.words.length ? Math.round((known / d.words.length) * 100) : 0;
+          const best = safeGet("bestMatch:" + d.id, null);
+          return `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px;">
+                <span>${esc(d.name)}</span>
+                <span style="color:var(--primary);">${known}/${d.words.length} (${pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              ${best ? `<div class="helper-note">짝맞추기 최고 기록: ${formatSec(best)}</div>` : ""}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  // === Event delegation ===
+  document.getElementById("tabbar").addEventListener("click", e => {
+    const btn = e.target.closest("[data-tab]");
+    if (!btn) return;
+    stopMatchTimer();
+    state.tab = btn.dataset.tab;
+    state.mode = null;
+    render();
+  });
+
+  app.addEventListener("click", e => {
+    const speakBtn = e.target.closest("[data-speak]");
+    if (speakBtn) {
+      e.stopPropagation();
+      speak(speakBtn.dataset.speak);
+      return;
+    }
+
+    if (e.target.closest("#flashcard")) {
+      state.flipped = !state.flipped;
+      const card = document.getElementById("flashcard");
+      if (card) card.classList.toggle("flipped", state.flipped);
+      return;
+    }
+
+    const selDeck = e.target.closest("[data-select-deck]");
+    if (selDeck) {
+      state.deckId = selDeck.dataset.selectDeck;
+      sessionStorage.setItem("active_deck", state.deckId);
+      state.confirmDeleteDeck = null;
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-go-decks]")) {
+      state.tab = "decks";
+      state.mode = null;
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-home]")) {
+      stopMatchTimer();
+      state.mode = null;
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-toggle-dir]")) {
+      state.dir = state.dir === "en-ko" ? "ko-en" : "en-ko";
+      savePrefs();
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-toggle-shuffle]")) {
+      state.shuffleOn = !state.shuffleOn;
+      savePrefs();
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-toggle-speech]")) {
+      state.speechOpen = !state.speechOpen;
+      if (state.speechOpen) { refreshVoices(); scheduleVoiceRefresh(); }
+      render();
+      return;
+    }
+
+    const rateBtn = e.target.closest("[data-set-rate]");
+    if (rateBtn) {
+      const r = Number(rateBtn.dataset.setRate);
+      if (RATE_OPTIONS.includes(r)) {
+        state.speechRate = r;
+        safeSet("speech_rate", r);
+        render();
+        speak("Hello!");
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-test-voice]")) {
+      speak("Hello! Nice to meet you.");
+      return;
+    }
+
+    const startBtn = e.target.closest("[data-start]");
+    if (startBtn) {
+      startMode(startBtn.dataset.start, startBtn.dataset.onlyWrong === "1");
+      return;
+    }
+
+    const gradeBtn = e.target.closest("[data-fc-grade]");
+    if (gradeBtn) {
+      const deck = currentDeck();
+      const item = state.queue[state.idx];
+      const ok = gradeBtn.dataset.fcGrade === "known";
+      setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
+      bumpGlobalStats(ok);
+      state.results.push({ word: item.word, meaning: item.meaning, ok });
+      state.idx += 1;
+      state.flipped = false;
+      render();
+      return;
+    }
+
+    const optBtn = e.target.closest("[data-pick-opt]");
+    if (optBtn && !state.answered) {
+      const deck = currentDeck();
+      const item = state.queue[state.idx];
+      const picked = optBtn.dataset.pickOpt;
+      const ok = picked === item.id;
+      state.selectedOpt = picked;
+      state.answered = true;
+      setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
+      bumpGlobalStats(ok);
+      state.results.push({ word: item.word, meaning: item.meaning, ok });
+      if (ok) speak(item.word);
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-next-q]")) {
+      state.idx += 1;
+      state.answered = false;
+      state.selectedOpt = null;
+      state.writeVal = "";
+      state.writeHint = false;
+      state.writeCorrect = null;
+      if (state.mode === "quiz" || (state.mode === "test" && state.idx % 2 === 0)) {
+        prepareOptions();
+      }
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-show-hint]")) {
+      state.writeHint = true;
+      render();
+      return;
+    }
+
+    const tileBtn = e.target.closest("[data-tile]");
+    if (tileBtn && !state.matchLock) {
+      const tid = tileBtn.dataset.tile;
+      const tile = state.matchTiles.find(t => t.tid === tid);
+      if (!tile || tile.matched) return;
+      if (tile.lang === "en") speak(tile.text);
+      if (!state.matchSel) {
+        state.matchSel = tid;
+        render();
+        return;
+      }
+      if (state.matchSel === tid) {
+        state.matchSel = null;
+        render();
+        return;
+      }
+      const prev = state.matchTiles.find(t => t.tid === state.matchSel);
+      if (prev && prev.wid === tile.wid && prev.lang !== tile.lang) {
+        prev.matched = true;
+        tile.matched = true;
+        state.matchDone += 1;
+        state.matchSel = null;
+        setWordStatus(currentDeck().id, tile.wid, "known");
+        bumpGlobalStats(true);
+        render();
+      } else {
+        state.matchLock = true;
+        const aEl = app.querySelector(`[data-tile="${CSS.escape(state.matchSel)}"]`);
+        const bEl = app.querySelector(`[data-tile="${CSS.escape(tid)}"]`);
+        if (aEl) aEl.classList.add("shake");
+        if (bEl) bEl.classList.add("shake");
+        setTimeout(() => {
+          state.matchSel = null;
+          state.matchLock = false;
+          render();
+        }, 320);
+      }
+      return;
+    }
+
+    // Decks tab events
+    if (e.target.closest("[data-export-backup]")) {
+      exportBackup();
+      return;
+    }
+
+    if (e.target.closest("[data-cancel-import]")) {
+      state.pendingImport = null;
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-confirm-import]")) {
+      const imp = state.pendingImport && state.pendingImport.data;
+      state.pendingImport = null;
+      if (imp) {
+        applyBackup(imp);
+        showToast(`백업을 불러왔어요 (단어장 ${imp.decks.length}개)`);
+      }
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-preview-bulk]")) {
+      state.newDeckName = document.getElementById("new-deck-name")?.value || "";
+      state.bulkText = document.getElementById("bulk-text")?.value || "";
+      state.previewWords = parseBulkWords(state.bulkText);
+      if (!state.previewWords.length) showToast("형식에 맞는 단어가 없어요 (예: apple, 사과)");
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-create-deck]")) {
+      const name = (document.getElementById("new-deck-name")?.value || state.newDeckName).trim() || "새 단어장";
+      const words = state.previewWords.length ? state.previewWords : parseBulkWords(state.bulkText);
+      if (!words.length) { showToast("추가할 단어가 없어요"); return; }
+      const newDeck = { id: "d_" + Date.now().toString(36), name, words };
+      saveDeck(newDeck);
+      state.deckId = newDeck.id;
+      sessionStorage.setItem("active_deck", newDeck.id);
+      state.newDeckName = "";
+      state.bulkText = "";
+      state.previewWords = [];
+      showToast(`"${name}" ${words.length}개 저장 완료!`);
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-toggle-add-word]")) {
+      state.addingWord = !state.addingWord;
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-save-word]")) {
+      const word = (document.getElementById("aw-word")?.value || "").trim();
+      const meaning = (document.getElementById("aw-mean")?.value || "").trim();
+      const pos = (document.getElementById("aw-pos")?.value || "").trim();
+      const example = (document.getElementById("aw-ex")?.value || "").trim();
+      if (!word || !meaning) { showToast("영단어와 한글 뜻을 입력해 주세요"); return; }
+      const deck = currentDeck();
+      const updated = {
+        ...deck,
+        words: [...deck.words, { id: "w_" + Date.now().toString(36), word, meaning, pos: pos ? (pos.startsWith("[") ? pos : `[${pos}]`) : "", def: "", example }]
+      };
+      saveDeck(updated);
+      state.addW = { word: "", meaning: "", pos: "", def: "", example: "" };
+      state.addingWord = false;
+      showToast("단어 추가 완료!");
+      render();
+      return;
+    }
+
+    const delWordBtn = e.target.closest("[data-del-word]");
+    if (delWordBtn) {
+      const deck = currentDeck();
+      const updated = { ...deck, words: deck.words.filter(w => w.id !== delWordBtn.dataset.delWord) };
+      saveDeck(updated);
+      showToast("단어를 삭제했어요");
+      render();
+      return;
+    }
+
+    const askDel = e.target.closest("[data-ask-del-deck]");
+    if (askDel) {
+      state.confirmDeleteDeck = askDel.dataset.askDelDeck;
+      render();
+      return;
+    }
+    if (e.target.closest("[data-cancel-del-deck]")) {
+      state.confirmDeleteDeck = null;
+      render();
+      return;
+    }
+    const confirmDel = e.target.closest("[data-confirm-del-deck]");
+    if (confirmDel) {
+      deleteDeck(confirmDel.dataset.confirmDelDeck);
+      const remain = getAllDecks();
+      state.deckId = remain[0].id;
+      sessionStorage.setItem("active_deck", state.deckId);
+      state.confirmDeleteDeck = null;
+      showToast("단어장을 삭제했어요");
+      render();
+      return;
+    }
+  });
+
+  app.addEventListener("submit", e => {
+    if (e.target.id === "write-form") {
+      e.preventDefault();
+      if (state.answered) return;
+      const val = (document.getElementById("write-input")?.value || "").trim();
+      if (!val) return;
+      const deck = currentDeck();
+      const item = state.queue[state.idx];
+      const norm = s => s.toLowerCase().replace(/\s+/g, " ").trim();
+      const ok = norm(val) === norm(item.word);
+      state.writeVal = val;
+      state.writeCorrect = ok;
+      state.answered = true;
+      setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
+      bumpGlobalStats(ok);
+      state.results.push({ word: item.word, meaning: item.meaning, ok });
+      if (ok) speak(item.word);
+      render();
+    }
+  });
+
+  app.addEventListener("change", e => {
+    if (e.target.id === "voice-select") {
+      state.speechVoiceKey = e.target.value || "";
+      safeSet("speech_voice", state.speechVoiceKey);
+      updateSpeechUi();
+      speak("Hello! Nice to meet you.");
+      return;
+    }
+    if (e.target.id === "json-file" && e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = () => {
+        const imp = sanitizeBackup(String(reader.result || ""));
+        if (!imp) { showToast("이 파일은 단어 퀴즈 백업 파일이 아니에요"); return; }
+        const wordCount = imp.decks.reduce((n, d) => n + d.words.length, 0);
+        const g = imp.globalStats;
+        const hasStats = !!(g && (g.answered > 0 || g.sessions > 0));
+        state.pendingImport = {
+          name: file.name,
+          data: imp,
+          summary: `${file.name} — 단어장 ${imp.decks.length}개 · 단어 ${wordCount}개${hasStats ? " · 학습 기록 포함" : ""}. 같은 단어장은 백업 내용으로 덮어쓰고, 기록은 더 큰 값으로 합쳐요.`
+        };
+        render();
+      };
+      reader.onerror = () => showToast("파일을 읽지 못했어요");
+      reader.readAsText(file, "UTF-8");
+      return;
+    }
+    if (e.target.id === "csv-file" && e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.newDeckName = (document.getElementById("new-deck-name")?.value || "").trim() || file.name.replace(/\.(csv|tsv|txt)$/i, "");
+        state.bulkText = String(reader.result || "");
+        state.previewWords = parseBulkWords(state.bulkText);
+        showToast(`${state.previewWords.length}개 단어 불러옴!`);
+        render();
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+  });
+
+  // === Speech init (voice list) + iOS unlock on the first real gesture ===
+  initSpeech();
+  if (synth) {
+    ["pointerdown", "touchend", "click", "keydown"].forEach(evt => {
+      document.addEventListener(evt, unlockSpeech, { capture: true, passive: true });
+    });
+  }
+
+  // === PWA: service worker for offline use (works over https or localhost) ===
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
