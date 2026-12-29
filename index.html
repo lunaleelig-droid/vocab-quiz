@@ -1061,6 +1061,113 @@ button {
 .spell-str { color: var(--text); word-break: break-word; overflow-wrap: anywhere; }
 .spell-bad { background: var(--bad); color: #FFF; border-radius: 4px; padding: 0 1px; }
 .spell-fix { background: var(--good); color: #FFF; border-radius: 4px; padding: 0 1px; }
+
+/* === Folder hierarchy home (v2.2.0) === */
+.tone-monash { --f-main: #0E9C88; --f-soft: #E2F6F2; --f-line: rgba(14, 156, 136, 0.32); --f-ink: #0A7A6B; }
+.tone-someday { --f-main: #7C4DFF; --f-soft: #F0EAFF; --f-line: rgba(124, 77, 255, 0.32); --f-ink: #5B34C9; }
+.tone-series { --f-main: #2F6FEB; --f-soft: #E8F0FF; --f-line: rgba(47, 111, 235, 0.30); --f-ink: #2253B8; }
+.tone-other { --f-main: #5B6480; --f-soft: var(--surface-2); --f-line: var(--border); --f-ink: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .tone-monash { --f-main: #2CC7B0; --f-soft: #12352F; --f-line: rgba(44, 199, 176, 0.42); --f-ink: #6FE3D0; }
+  .tone-someday { --f-main: #A98BFF; --f-soft: #2A2148; --f-line: rgba(169, 139, 255, 0.42); --f-ink: #C7B2FF; }
+  .tone-series { --f-main: #6E99FF; --f-soft: #1B2A4D; --f-line: rgba(110, 153, 255, 0.42); --f-ink: #A9C3FF; }
+}
+.folder-section-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin: 2px 2px 10px; font-size: 13px; font-weight: 800; color: var(--muted); letter-spacing: 0.01em;
+}
+.folder-section-head .sec-count { font-weight: 600; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.folder-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+@media (min-width: 560px) { .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.folder-card {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+  background: var(--surface); border: 1.5px solid var(--f-line); border-radius: var(--radius);
+  padding: 18px 14px 16px; box-shadow: var(--shadow-sm); overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+.folder-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--f-main); }
+.folder-card:active { transform: scale(0.98); }
+.folder-badge {
+  position: relative; flex: 0 0 auto; width: 56px; height: 56px; border-radius: 16px;
+  background: var(--f-soft); color: var(--f-main); display: flex; align-items: center; justify-content: center;
+}
+.folder-badge .folder-glyph { width: 30px; height: 30px; }
+.folder-tag {
+  position: absolute; right: -5px; bottom: -5px; min-width: 22px; height: 22px; padding: 0 5px;
+  border-radius: 999px; background: var(--f-main); color: #FFFFFF; border: 2px solid var(--surface);
+  font-size: 11.5px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+}
+.folder-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.folder-title { font-family: var(--font-display); font-size: 22px; line-height: 1.2; color: var(--text); }
+.folder-sub { font-size: 13px; font-weight: 800; color: var(--f-ink); }
+.folder-stats { font-size: 12.5px; color: var(--muted); }
+.folder-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.fpill { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--f-soft); color: var(--f-ink); }
+.folder-chev { align-self: center; flex: 0 0 auto; font-size: 26px; line-height: 1; color: var(--f-main); font-weight: 700; }
+.other-decks {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+  padding: 2px 8px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+}
+.other-decks .deck-tile + .deck-tile { border-top: 1px solid var(--border); }
+.new-deck-btn {
+  width: 100%; min-height: 48px; border-radius: var(--radius-sm); border: 1.5px dashed var(--primary);
+  background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.folder-banner {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 14px;
+  background: var(--surface); border: 1.5px solid var(--f-line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.folder-banner .folder-badge { width: 52px; height: 52px; }
+.fb-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fb-title { font-family: var(--font-display); font-size: 22px; line-height: 1.2; }
+.fb-sub { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.day-group {
+  background: var(--surface); border: 1.5px solid var(--f-line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); margin-bottom: 12px; overflow: hidden;
+}
+.day-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--f-soft); text-align: left; }
+.day-icon {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; background: var(--surface);
+  color: var(--f-main); display: flex; align-items: center; justify-content: center;
+}
+.day-icon .glyph { width: 20px; height: 20px; }
+.day-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.day-title { font-family: var(--font-display); font-size: 20px; line-height: 1.2; color: var(--text); }
+.day-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+.day-fold { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--f-ink); white-space: nowrap; }
+.day-decks { display: flex; flex-direction: column; padding: 4px 8px 8px; }
+.day-decks.collapsed { display: none; }
+.day-decks .deck-tile + .deck-tile { border-top: 1px solid var(--border); }
+.deck-tile {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 8px; text-align: left;
+  border-radius: 14px; background: transparent;
+}
+.deck-tile:active { background: var(--surface-2); }
+.tile-icon {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--f-soft, var(--surface-2)); color: var(--f-main, var(--primary));
+}
+.tile-icon .glyph { width: 22px; height: 22px; }
+.deck-tile.area-word .tile-icon { background: rgba(59, 91, 255, 0.12); color: #3B5BFF; }
+.deck-tile.area-sentence .tile-icon { background: rgba(20, 160, 107, 0.13); color: #14A06B; }
+.deck-tile.area-irregular .tile-icon { background: rgba(240, 154, 18, 0.16); color: #E5920E; }
+@media (prefers-color-scheme: dark) {
+  .deck-tile.area-word .tile-icon { color: #8FA5FF; }
+  .deck-tile.area-sentence .tile-icon { color: #4ED2A0; }
+  .deck-tile.area-irregular .tile-icon { color: #FFC15E; }
+}
+.tile-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.tile-name { font-size: 16px; font-weight: 800; color: var(--text); }
+.tile-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.tile-bar { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.tile-bar .progress-track { display: block; height: 6px; flex: 1; }
+.tile-bar .progress-fill { display: block; }
+.tile-pct { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.tile-chev { flex: 0 0 auto; font-size: 22px; line-height: 1; color: var(--muted); }
+.folder-back-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.folder-back-note { font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Inline SVG sprite (hidden) */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .hidden { display: none !important; }
@@ -1147,6 +1254,18 @@ button {
     <path d="M9 7V4.5h6V7"/>
     <path d="m6.5 7 .8 12.5h9.4L17.5 7"/>
     <path d="M10 11v5M14 11v5"/>
+  </symbol>
+  <symbol id="glyph-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10z"/>
+  </symbol>
+  <symbol id="glyph-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 9.5 12 5l9.5 4.5L12 14 2.5 9.5z"/>
+    <path d="M6.5 11.6V16c1.5 1.4 3.3 2.1 5.5 2.1s4-.7 5.5-2.1v-4.4"/>
+    <path d="M21.5 9.5v5.2"/>
+  </symbol>
+  <symbol id="glyph-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5v-7z"/>
+    <path d="M8 9h8M8 12h5"/>
   </symbol>
 </svg>
 
@@ -2065,6 +2184,9 @@ button {
   const decks0 = getAllDecks();
   const state = {
     tab: "study",
+    view: "folders", // "folders" = 폴더 탐색 홈(최상위) | "deck" = 선택한 단어장 학습 홈
+    folderKey: "", // "" = 최상위 | "monash" | "somedaytalks" | "series:<시리즈>"
+    closedGroups: {}, // "folderKey|day:16" → true 이면 접힘
     deckId: sessionStorage.getItem("active_deck") || decks0[0].id,
     mode: null, // null | flash | quiz | match | write | test
     dir: savedPrefs.dir === "ko-en" ? "ko-en" : "en-ko", // en-ko | ko-en
@@ -2127,6 +2249,182 @@ button {
   function seriesArea(deck) {
     return (deck && (deck.area === "word" || deck.area === "sentence" || deck.area === "irregular")) ? deck.area : "";
   }
+
+  // === Folder hierarchy (v2.2.0) — 최상위 홈: 📁 모나쉬 / 📁 somedaytalks / 기타 단어장 ===
+  // 모나쉬: 📁 모나쉬 › 📂 Day 16 › 단어 / 문장 / 동사 변화 · somedaytalks: 📁 somedaytalks › 📂 2026-12 › 덱
+  const AREA_ORDER = ["word", "sentence", "irregular"];
+  function isSomedayTalksDeck(deck) {
+    if (!deck) return false;
+    if (deck.series === "somedaytalks") return true;
+    return /^somedaytalks(\b|[\s_-]|$)/i.test(String(deck.name || "")) || /^somedaytalks/i.test(String(deck.id || ""));
+  }
+  function deckFolderKey(deck) {
+    if (!deck) return "other";
+    if (deck.series === "monash" || deck.seriesName === "모나쉬") return "monash";
+    if (isSomedayTalksDeck(deck)) return "somedaytalks";
+    if (deck.series && typeof deck.day === "number") return "series:" + deck.series;
+    return "other";
+  }
+  function folderMetaOf(key, decks) {
+    decks = decks || [];
+    if (key === "monash") return { key, name: "모나쉬-겨울 학기", sub: "Monash English", tag: "M", icon: "#glyph-cap", tone: "monash" };
+    if (key === "somedaytalks") return { key, name: "somedaytalks", sub: "월별 영어 단어장", tag: "S", icon: "#glyph-chat", tone: "someday" };
+    if (key.indexOf("series:") === 0) {
+      const nm = (decks[0] && decks[0].seriesName) || key.slice(7);
+      return { key, name: nm, sub: "Day 시리즈", tag: String(nm).slice(0, 1).toUpperCase() || "D", icon: "#glyph-folder", tone: "series" };
+    }
+    return { key: "other", name: "기타 단어장", sub: "샘플 · 직접 만든 단어장", tag: "+", icon: "#glyph-folder", tone: "other" };
+  }
+  function seriesFolderName(deck) {
+    if (!deck) return "";
+    if (deck.series === "monash" || deck.seriesName === "모나쉬") return "모나쉬-겨울 학기";
+    return deck.seriesName || deck.series || "";
+  }
+  // 화면에 보이는 모나쉬 덱 이름은 항상 "모나쉬-겨울 학기 · Day N · 영역" 로 통일 (저장 데이터 deck.name은 그대로 유지)
+  function displayDeckName(deck) {
+    if (!deck) return "";
+    if ((deck.series === "monash" || deck.seriesName === "모나쉬") && typeof deck.day === "number") {
+      const areaName = AREA_LABELS[seriesArea(deck)] || "";
+      if (deck.isCumulative) {
+        const from = deck.day > 1 ? "1~" + deck.day : "1";
+        return "모나쉬-겨울 학기 · Day " + from + " 누적" + (areaName ? " · " + areaName : "");
+      }
+      return "모나쉬-겨울 학기 · Day " + deck.day + (areaName ? " · " + areaName : "");
+    }
+    return deck.name || "";
+  }
+  function deckMonthLabel(deck) {
+    const m = String((deck && deck.name) || "").match(/(20\d{2})[-./_](\d{2})/);
+    if (m) return m[1] + "-" + m[2];
+    const m2 = String((deck && deck.id) || "").match(/(20\d{2})[-./_](\d{2})/);
+    return m2 ? m2[1] + "-" + m2[2] : "기타";
+  }
+  function sortFolderDecks(decks) {
+    return decks.slice().sort((a, b) => {
+      const da = typeof a.day === "number" ? a.day : 9999;
+      const db = typeof b.day === "number" ? b.day : 9999;
+      if (da !== db) return da - db;
+      const oa = AREA_ORDER.indexOf(seriesArea(a));
+      const ob = AREA_ORDER.indexOf(seriesArea(b));
+      if (oa !== ob) return (oa < 0 ? 9 : oa) - (ob < 0 ? 9 : ob);
+      return String(a.name).localeCompare(String(b.name));
+    });
+  }
+  function folderModel(key) {
+    const decks = sortFolderDecks(getAllDecks().filter(d => deckFolderKey(d) === key));
+    const meta = folderMetaOf(key, decks);
+    const total = decks.reduce((n, d) => n + d.words.length, 0);
+    const groups = [];
+    if (key === "somedaytalks") {
+      const byMonth = {};
+      decks.forEach(d => { const m = deckMonthLabel(d); (byMonth[m] = byMonth[m] || []).push(d); });
+      Object.keys(byMonth).sort().reverse().forEach(m => {
+        const list = byMonth[m];
+        const sum = list.reduce((n, d) => n + d.words.length, 0);
+        groups.push({ id: "month:" + m, label: m, icon: "#glyph-folder", decks: list, total: sum, summary: `${list.length}개 세트 · 총 ${sum}개` });
+      });
+    } else if (decks.some(d => typeof d.day === "number")) {
+      const byDay = {};
+      decks.forEach(d => { const k = typeof d.day === "number" ? String(d.day) : "기타"; (byDay[k] = byDay[k] || []).push(d); });
+      Object.keys(byDay).sort((a, b) => (Number(a) - Number(b)) || String(a).localeCompare(String(b))).forEach(k => {
+        const list = byDay[k];
+        const sum = list.reduce((n, d) => n + d.words.length, 0);
+        const parts = list.map(d => `${AREA_LABELS[seriesArea(d)] || d.name} ${d.words.length}`).join(" · ");
+        groups.push({ id: "day:" + k, label: k === "기타" ? "기타" : "Day " + k, icon: "#glyph-folder", decks: list, total: sum, summary: parts + ` · 총 ${sum}개` });
+      });
+    } else {
+      groups.push({ id: "all:" + key, label: meta.name, icon: meta.icon, decks, total, summary: `${decks.length}개 세트 · 총 ${total}개` });
+    }
+    return { key, meta, decks, total, groups };
+  }
+  function rootFolderKeys() {
+    const keys = [];
+    const present = {};
+    getAllDecks().forEach(d => { const k = deckFolderKey(d); if (k !== "other") present[k] = true; });
+    ["monash", "somedaytalks"].forEach(k => { if (present[k]) keys.push(k); });
+    Object.keys(present).sort().forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); });
+    return keys;
+  }
+  function folderCardHtml(key) {
+    const m = folderModel(key);
+    const meta = m.meta;
+    let subLine = meta.sub;
+    const pills = [];
+    if (key === "monash") {
+      const days = [];
+      m.decks.forEach(d => { if (typeof d.day === "number" && days.indexOf(d.day) < 0) days.push(d.day); });
+      days.sort((a, b) => a - b);
+      const dayLabel = days.length ? ("Day " + days[0] + (days.length > 1 ? "~" + days[days.length - 1] : "")) : "";
+      subLine = meta.sub + (dayLabel ? " · " + dayLabel : "");
+      AREA_ORDER.forEach(a => {
+        const n = m.decks.filter(d => seriesArea(d) === a).reduce((x, d) => x + d.words.length, 0);
+        if (n > 0) pills.push(`${AREA_LABELS[a]} ${n}`);
+      });
+    } else if (key === "somedaytalks") {
+      const months = [];
+      m.decks.forEach(d => { const mm = deckMonthLabel(d); if (months.indexOf(mm) < 0) months.push(mm); });
+      months.sort().reverse();
+      subLine = months.join(" · ");
+      months.forEach(mm => {
+        const n = m.decks.filter(d => deckMonthLabel(d) === mm).reduce((x, d) => x + d.words.length, 0);
+        pills.push(`${mm} ${n}`);
+      });
+    } else {
+      m.groups.forEach(g => pills.push(`${g.label} ${g.total}`));
+    }
+    return `
+      <button class="folder-card tone-${meta.tone}" data-open-folder="${esc(key)}" aria-label="${esc(meta.name)} 폴더 열기">
+        <span class="folder-badge">
+          <svg class="folder-glyph" aria-hidden="true"><use href="${meta.icon}"></use></svg>
+          <span class="folder-tag">${esc(meta.tag)}</span>
+        </span>
+        <span class="folder-info">
+          <span class="folder-title">📁 ${esc(meta.name)}</span>
+          <span class="folder-sub">${esc(subLine)}</span>
+          <span class="folder-stats">${m.decks.length}개 세트 · 총 ${m.total}개</span>
+          <span class="folder-pills">${pills.map(p => `<span class="fpill">${esc(p)}</span>`).join("")}</span>
+        </span>
+        <span class="folder-chev" aria-hidden="true">›</span>
+      </button>`;
+  }
+  function deckTileHtml(deck) {
+    const area = seriesArea(deck);
+    const sum = deckSrsSummary(deck);
+    const n = deck.words.length;
+    const pct = n ? Math.round((sum.mastered.length / n) * 100) : 0;
+    let title, sub, icon, cls;
+    if (area) {
+      title = `${AREA_LABELS[area]} (${n}개)`;
+      sub = `${displayDeckName(deck)} · 새 ${sum.fresh.length} · 복습 대기 ${sum.review.length} · 장기 숙지 ${sum.mastered.length}`;
+      icon = area === "sentence" ? "#glyph-chat" : area === "irregular" ? "#glyph-target" : "#glyph-book";
+      cls = "area-" + area;
+    } else {
+      title = `${displayDeckName(deck)} (${n}개)`;
+      sub = `30일 복습 현황: 새 ${sum.fresh.length} · 복습 대기 ${sum.review.length} · 장기 숙지 ${sum.mastered.length}`;
+      icon = "#glyph-list";
+      cls = "other-tile";
+    }
+    return `
+      <button class="deck-tile ${cls}" data-select-deck="${esc(deck.id)}" aria-label="${esc(displayDeckName(deck))} 열기">
+        <span class="tile-icon"><svg class="glyph" aria-hidden="true"><use href="${icon}"></use></svg></span>
+        <span class="tile-main">
+          <span class="tile-name">${esc(title)}</span>
+          <span class="tile-sub">${esc(sub)}</span>
+          <span class="tile-bar"><span class="progress-track"><span class="progress-fill" style="width:${pct}%"></span></span><span class="tile-pct">장기 숙지 ${sum.mastered.length}/${n}</span></span>
+        </span>
+        <span class="tile-chev" aria-hidden="true">›</span>
+      </button>`;
+  }
+  function deckBackInfo(deck) {
+    const key = deckFolderKey(deck);
+    const meta = folderMetaOf(key, [deck]);
+    if (key === "other") return { attr: "data-folder-root", label: "기타 단어장", path: "기타 단어장 › " + displayDeckName(deck) };
+    const parts = [meta.name];
+    if (typeof deck.day === "number") parts.push("Day " + deck.day);
+    if (seriesArea(deck)) parts.push(AREA_LABELS[seriesArea(deck)]);
+    if (key === "somedaytalks") parts.push(deckMonthLabel(deck));
+    return { attr: `data-open-folder="${esc(key)}"`, label: meta.name, path: parts.join(" › ") };
+  }
   function seriesInfo(deck) {
     if (!deck || !deck.series || typeof deck.day !== "number") return null;
     const area = seriesArea(deck);
@@ -2156,7 +2454,7 @@ button {
     const areaName = AREA_LABELS[seriesArea(cur)] || "";
     return {
       id: cur.series + "-cumulative-" + (seriesArea(cur) || "all") + "-" + cur.day,
-      name: (cur.seriesName || cur.series) + " Day " + from + " 누적" + (areaName ? " · " + areaName : ""),
+      name: (cur.series === "monash" ? "모나쉬-겨울 학기" : (cur.seriesName || cur.series)) + " · Day " + from + " 누적" + (areaName ? " · " + areaName : ""),
       series: cur.series, seriesName: cur.seriesName, day: cur.day, area: seriesArea(cur),
       isCumulative: true, words
     };
@@ -2306,7 +2604,10 @@ button {
       b.classList.toggle("active", b.dataset.tab === state.tab);
     });
     if (state.tab === "study") {
-      if (!state.mode) renderHome();
+      if (!state.mode) {
+        if (state.view === "deck") renderHome();
+        else renderFolders();
+      }
       else if (state.mode === "flash") renderFlash();
       else if (state.mode === "quiz") renderQuiz(false);
       else if (state.mode === "write") renderWrite();
@@ -2326,7 +2627,7 @@ button {
         <div class="deck-strip">
           ${all.map(d => `
             <button class="deck-chip ${d.id === state.deckId ? "active" : ""}" data-select-deck="${esc(d.id)}">
-              <span>${esc(d.name)}</span>
+              <span>${esc(displayDeckName(d))}</span>
               <span class="cnt">${d.words.length}</span>
             </button>
           `).join("")}
@@ -2407,6 +2708,82 @@ button {
     `;
   }
 
+  function renderFolders() {
+    if (state.folderKey) { renderFolderContents(state.folderKey); return; }
+    const gs = getGlobalStats();
+    const allDecks = getAllDecks();
+    const keys = rootFolderKeys();
+    const otherDecks = allDecks.filter(d => deckFolderKey(d) === "other");
+    const totalWords = allDecks.reduce((n, d) => n + d.words.length, 0);
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="brand">
+          <h1>우리집 단어 퀴즈</h1>
+          <span class="sub">광고 없음</span>
+        </div>
+        <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+      </div>
+      <div class="folder-section-head">
+        <span>📁 단어장 폴더</span>
+        <span class="sec-count">폴더 ${keys.length}개 · 단어 ${totalWords}개</span>
+      </div>
+      ${keys.length ? `<div class="folder-grid">${keys.map(folderCardHtml).join("")}</div>` : ""}
+      ${otherDecks.length ? `
+        <div class="folder-section-head">
+          <span>📄 기타 단어장</span>
+          <span class="sec-count">${otherDecks.length}개</span>
+        </div>
+        <div class="other-decks tone-other">${otherDecks.map(deckTileHtml).join("")}</div>
+      ` : ""}
+      <button class="new-deck-btn" data-go-decks>
+        <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span>새 단어장 만들기 · 관리</span>
+      </button>
+    `;
+  }
+
+  function renderFolderContents(key) {
+    const model = folderModel(key);
+    if (!model.decks.length) { state.folderKey = ""; renderFolders(); return; }
+    const meta = model.meta;
+    const tone = meta.tone;
+    const groupsHtml = model.groups.map(g => {
+      const closed = !g.plain && !!state.closedGroups[key + "|" + g.id];
+      return `
+      <section class="day-group tone-${tone}">
+        <button class="day-head" data-toggle-group="${esc(key + "|" + g.id)}" aria-expanded="${closed ? "false" : "true"}">
+          <span class="day-icon"><svg class="glyph" aria-hidden="true"><use href="${g.icon}"></use></svg></span>
+          <span class="day-text">
+            <span class="day-title">${esc(g.label)}</span>
+            <span class="day-meta">${esc(g.summary)}</span>
+          </span>
+          <span class="day-fold">${closed ? "펼치기 ▸" : "접기 ▾"}</span>
+        </button>
+        <div class="day-decks${closed ? " collapsed" : ""}">
+          ${g.decks.map(deckTileHtml).join("")}
+        </div>
+      </section>`;
+    }).join("");
+    app.innerHTML = `
+      <div class="study-bar">
+        <button class="back-btn" data-folder-root><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>전체 폴더</button>
+        <div class="study-title">📁 ${esc(meta.name)}</div>
+        <div class="study-count">${model.total}개</div>
+      </div>
+      <div class="folder-banner tone-${tone}">
+        <span class="folder-badge">
+          <svg class="folder-glyph" aria-hidden="true"><use href="${meta.icon}"></use></svg>
+          <span class="folder-tag">${esc(meta.tag)}</span>
+        </span>
+        <span class="fb-main">
+          <span class="fb-title">📁 ${esc(meta.name)}</span>
+          <span class="fb-sub">${esc(meta.sub)} · ${model.decks.length}개 세트 · 총 ${model.total}개</span>
+        </span>
+      </div>
+      ${groupsHtml}
+    `;
+  }
+
   function renderHome() {
     const base = studyBase();
     const deck = studyDeck();
@@ -2420,7 +2797,7 @@ button {
     const dueNow = sum.review.filter(w => getCardSrsFor(deck, w).dueAt <= now).length;
     const cur = currentDeck();
     const curArea = seriesArea(cur);
-    const crumb = curArea ? `${cur.seriesName || cur.series} › Day ${cur.day} › ${AREA_LABELS[curArea]}` : "";
+    const crumb = curArea ? `${seriesFolderName(cur) || cur.seriesName || cur.series} › Day ${cur.day} › ${AREA_LABELS[curArea]}` : "";
 
     app.innerHTML = `
       <div class="topbar">
@@ -2431,13 +2808,16 @@ button {
         <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
       </div>
 
-      ${renderDeckStrip()}
+      <div class="folder-back-row">
+        <button class="back-btn" ${deckBackInfo(cur).attr}><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>${esc(deckBackInfo(cur).label)}</button>
+        <span class="folder-back-note">${esc(deckBackInfo(cur).path)}</span>
+      </div>
 
       <div class="hero-summary">
         <div class="hero-top">
           <div>
             ${crumb ? `<div class="hero-crumb">${esc(crumb)}</div>` : ""}
-            <div class="hero-deck-name">${esc(deck.name)}</div>
+            <div class="hero-deck-name">${esc(displayDeckName(deck))}</div>
             <div class="hero-meta">전체 ${deck.words.length}개 · 장기 숙지 ${masteredN}${best ? ` · 짝맞추기 최고 ${formatSec(best)}` : ""}</div>
           </div>
           <div class="hero-pct">${pct}%</div>
@@ -2586,7 +2966,7 @@ button {
     app.innerHTML = `
       <div class="study-bar">
         <button class="back-btn" data-home><svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>목록</button>
-        <div class="study-title">${esc(deck.name)}</div>
+        <div class="study-title">${esc(displayDeckName(deck))}</div>
         <div class="study-count">${Math.min(fc.completed + 1, fc.total)} / ${fc.total}</div>
       </div>
       <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -2909,7 +3289,7 @@ button {
 
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <h2 style="margin:0;">${esc(deck.name)} (${deck.words.length})</h2>
+          <h2 style="margin:0;">${esc(displayDeckName(deck))} (${deck.words.length})</h2>
           <button class="pill-toggle on" data-toggle-add-word>+ 단어 1개 추가</button>
         </div>
 
@@ -3032,7 +3412,7 @@ button {
           return `
             <div style="padding:10px 0;border-bottom:1px solid var(--border);">
               <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px;">
-                <span>${esc(d.name)}</span>
+                <span>${esc(displayDeckName(d))}</span>
                 <span style="color:var(--primary);">장기 숙지 ${mastered}/${d.words.length} (${pct}%)</span>
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -3053,6 +3433,7 @@ button {
     stopMatchTimer();
     state.tab = btn.dataset.tab;
     state.mode = null;
+    if (state.tab === "study") { state.view = "folders"; state.folderKey = ""; }
     render();
   });
 
@@ -3075,11 +3456,43 @@ button {
       return;
     }
 
+    const openFolderBtn = e.target.closest("[data-open-folder]");
+    if (openFolderBtn) {
+      stopMatchTimer();
+      state.tab = "study";
+      state.mode = null;
+      state.view = "folders";
+      state.folderKey = openFolderBtn.dataset.openFolder || "";
+      render();
+      return;
+    }
+
+    if (e.target.closest("[data-folder-root]")) {
+      stopMatchTimer();
+      state.tab = "study";
+      state.mode = null;
+      state.view = "folders";
+      state.folderKey = "";
+      render();
+      return;
+    }
+
+    const toggleGroupBtn = e.target.closest("[data-toggle-group]");
+    if (toggleGroupBtn) {
+      const gk = toggleGroupBtn.dataset.toggleGroup || "";
+      state.closedGroups[gk] = !state.closedGroups[gk];
+      render();
+      return;
+    }
+
     const selDeck = e.target.closest("[data-select-deck]");
     if (selDeck) {
+      stopMatchTimer();
       state.deckId = selDeck.dataset.selectDeck;
       sessionStorage.setItem("active_deck", state.deckId);
       state.confirmDeleteDeck = null;
+      state.mode = null;
+      state.view = "deck";
       render();
       return;
     }
@@ -3094,6 +3507,7 @@ button {
     if (e.target.closest("[data-home]")) {
       stopMatchTimer();
       state.mode = null;
+      state.view = "deck";
       render();
       return;
     }
