@@ -219,6 +219,7 @@ button {
   gap: 12px;
   margin-bottom: 12px;
 }
+.hero-crumb { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 4px; letter-spacing: 0.01em; }
 .hero-deck-name {
   font-family: var(--font-display);
   font-size: 22px;
@@ -1046,6 +1047,20 @@ button {
   font-weight: 600;
   color: var(--muted);
 }
+/* Series (Day) & area filters + spelling diff */
+.series-block { margin-bottom: 12px; }
+.seg-control.seg-wrap { display: flex; flex-wrap: wrap; width: 100%; border-radius: 18px; }
+.seg-control.seg-wrap .seg-btn { flex: 1 1 auto; }
+.area-row { margin-bottom: 10px; }
+.face-word.long { font-size: clamp(19px, 4.4vw, 26px); line-height: 1.4; }
+.q-word.long { font-size: clamp(19px, 4.4vw, 26px); line-height: 1.4; }
+.match-tile.long { font-size: 12.5px; line-height: 1.35; }
+.spell-diff { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.spell-line { display: flex; gap: 8px; align-items: baseline; font-size: 16px; font-weight: 700; }
+.spell-lbl { flex: none; min-width: 34px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.spell-str { color: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+.spell-bad { background: var(--bad); color: #FFF; border-radius: 4px; padding: 0 1px; }
+.spell-fix { background: var(--good); color: #FFF; border-radius: 4px; padding: 0 1px; }
 /* Inline SVG sprite (hidden) */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .hidden { display: none !important; }
@@ -1172,6 +1187,105 @@ button {
         { id: "s7", word: "solution", meaning: "해결책", pos: "[noun]", def: "a way to solve a problem", example: "We finally found a simple solution." },
         { id: "s8", word: "valuable", meaning: "소중한, 가치 있는", pos: "[adjective]", def: "worth a lot or very useful", example: "Time with family is truly valuable." }
       ]
+    },
+    {
+      id: "monash-day16-word",
+      name: "모나쉬 Day 16 · 단어",
+      series: "monash",
+      seriesName: "모나쉬",
+      book: "Monash English",
+      day: 16,
+      area: "word",
+      pages: "92-97",
+      words: [
+        { id: "m16-w01", word: "colonize", meaning: "식민지로 만들다", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w02", word: "pioneer", meaning: "개척자", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w03", word: "avoidance", meaning: "회피", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w04", word: "training", meaning: "훈련, 교육", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w05", word: "aboriginal", meaning: "원주민의, 토착의", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w06", word: "beat", meaning: "(심장이) 고동치다", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w07", word: "imaginary", meaning: "가상의", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w08", word: "swing", meaning: "휙 움직이다", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w09", word: "far away", meaning: "멀리, 훨씬 멀리에", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w10", word: "trail", meaning: "루트, 코스", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w11", word: "diversity", meaning: "다양성", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w12", word: "regulation", meaning: "규정된", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w13", word: "character", meaning: "성격, 등장인물", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w14", word: "precise", meaning: "정확한", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w15", word: "reflect", meaning: "반사하다", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w16", word: "particular", meaning: "특정한", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w17", word: "fluffy", meaning: "솜털 같은", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w18", word: "secret", meaning: "비밀", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w19", word: "illness", meaning: "병", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w20", word: "surgery", meaning: "수술", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w21", word: "predator", meaning: "포식자", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w22", word: "uncomfortable", meaning: "불편한", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w23", word: "unripe", meaning: "익지 않은", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w24", word: "strengthen", meaning: "강화하다; 강하게 하다", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w25", word: "shade", meaning: "명암, 그늘", pos: "", def: "", example: "", kind: "word", group: "기본 단어" },
+        { id: "m16-w26", word: "flexible", meaning: "유연한; 융통성 있는", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w27", word: "aggressive", meaning: "공격적인", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w28", word: "impossible", meaning: "불가능한", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w29", word: "meaningful", meaning: "의미 있는, 중요한", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w30", word: "official", meaning: "공식적인", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w31", word: "on purpose", meaning: "고의로, 일부러", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w32", word: "positive", meaning: "긍정적인", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w33", word: "safely", meaning: "안전하게", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w34", word: "scientific", meaning: "과학적인", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w35", word: "threaten", meaning: "위협하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w36", word: "unusual", meaning: "특이한, 흔치 않은", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w37", word: "cliff", meaning: "절벽", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w38", word: "confident", meaning: "확신하는; 자신감 있는", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w39", word: "describe", meaning: "묘사하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w40", word: "disappointed", meaning: "실망한, 낙담한", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w41", word: "alien", meaning: "외국의; 외래의", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w42", word: "annoy", meaning: "짜증나게 하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w43", word: "familiar", meaning: "친숙한, 익숙한", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w44", word: "guarantee", meaning: "보장하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w45", word: "improve", meaning: "개선하다, 향상시키다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w46", word: "in detail", meaning: "자세히", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w47", word: "mess", meaning: "엉망인 상황, 엉망진창", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w48", word: "numerous", meaning: "많은", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w49", word: "physics", meaning: "물리학", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w50", word: "provide", meaning: "제공[공급]하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w51", word: "suggest", meaning: "제안하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w52", word: "track", meaning: "길; 선로; 추적하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w53", word: "blame", meaning: "비난하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w54", word: "delay", meaning: "미루다, 연기하다", pos: "", def: "", example: "", kind: "word", group: "필수 단어" },
+        { id: "m16-w55", word: "departure", meaning: "떠남, 출발", pos: "", def: "", example: "", kind: "word", group: "필수 단어" }
+      ]
+    },
+    {
+      id: "monash-day16-sentence",
+      name: "모나쉬 Day 16 · 문장",
+      series: "monash",
+      seriesName: "모나쉬",
+      book: "Monash English",
+      day: 16,
+      area: "sentence",
+      pages: "92-97",
+      words: [
+        { id: "m16-s1", word: "Let me fill out your medical record for you.", meaning: "엄마가 너의 문진표를 작성해 줄게.", pos: "", def: "", example: "", kind: "sentence", group: "문장", topic: "건강 검진" },
+        { id: "m16-s2", word: "The nurse will take your blood pressure.", meaning: "간호사가 너의 혈압을 잴 거야.", pos: "", def: "", example: "", kind: "sentence", group: "문장", topic: "건강 검진" },
+        { id: "m16-s3", word: "I will let you know if there is anything wrong with you.", meaning: "만약 너에게 이상이 있으면 내가 알려줄게.", pos: "", def: "", example: "", kind: "sentence", group: "문장", topic: "건강 검진" }
+      ]
+    },
+    {
+      id: "monash-day16-irregular",
+      name: "모나쉬 Day 16 · 동사 변화",
+      series: "monash",
+      seriesName: "모나쉬",
+      book: "Monash English",
+      day: 16,
+      area: "irregular",
+      pages: "92-97",
+      words: [
+        { id: "m16-i1", word: "slide - slid - slid", meaning: "미끄러지다", pos: "", def: "", example: "", kind: "irregular", group: "동사 변화", no: 76, base: "slide", past: "slid", pp: "slid" },
+        { id: "m16-i2", word: "speak - spoke - spoken", meaning: "말하다", pos: "", def: "", example: "", kind: "irregular", group: "동사 변화", no: 77, base: "speak", past: "spoke", pp: "spoken" },
+        { id: "m16-i3", word: "spend - spent - spent", meaning: "소비하다", pos: "", def: "", example: "", kind: "irregular", group: "동사 변화", no: 78, base: "spend", past: "spent", pp: "spent" },
+        { id: "m16-i4", word: "spread - spread - spread", meaning: "펼치다", pos: "", def: "", example: "", kind: "irregular", group: "동사 변화", no: 79, base: "spread", past: "spread", pp: "spread" },
+        { id: "m16-i5", word: "stand - stood - stood", meaning: "서 있다", pos: "", def: "", example: "", kind: "irregular", group: "동사 변화", no: 80, base: "stand", past: "stood", pp: "stood" }
+      ]
     }
   ];
 
@@ -1189,10 +1303,21 @@ button {
     try { localStorage.removeItem(k); } catch {}
   }
 
+  const SEED_VERSION = 2; // 2: 모나쉬 Day 16 덱 추가 — 기존 기기에도 한 번 자동으로 붙는다
   function loadDeckIds() {
     const saved = safeGet("deck_ids", null);
-    if (Array.isArray(saved)) return saved;
-    return SEED_DECKS.map(d => d.id);
+    if (!Array.isArray(saved)) return SEED_DECKS.map(d => d.id);
+    const ver = Number(safeGet("seed_version", 1)) || 1;
+    if (ver < SEED_VERSION) {
+      const gone = safeGet("deleted_seeds", []) || [];
+      let changed = false;
+      SEED_DECKS.forEach(d => {
+        if (!saved.includes(d.id) && !gone.includes(d.id)) { saved.push(d.id); changed = true; }
+      });
+      if (changed) safeSet("deck_ids", saved);
+      safeSet("seed_version", SEED_VERSION);
+    }
+    return saved;
   }
   function getDeck(id) {
     const custom = safeGet("deck:" + id, null);
@@ -1220,6 +1345,10 @@ button {
   function deleteDeck(id) {
     const ids = loadDeckIds().filter(x => x !== id);
     safeSet("deck_ids", ids);
+    if (SEED_DECKS.some(d => d.id === id)) {
+      const gone = safeGet("deleted_seeds", []) || [];
+      if (!gone.includes(id)) { gone.push(id); safeSet("deleted_seeds", gone); }
+    }
     safeDel("deck:" + id);
     safeDel("status:" + id);
     safeDel("bestMatch:" + id);
@@ -1309,6 +1438,25 @@ button {
     m[wordId] = card;
     safeSet("srs:" + deckId, m);
   }
+  // Monash series support: a word in aDay-cumulative virtual deck remembers its own source deck/word id
+  // so SRS and status are always stored on the real Day deck (srs:<deckId>, status:<deckId>).
+  const AREA_LABELS = { all: "전체", word: "단어", sentence: "문장", irregular: "동사 변화" };
+  function kindOf(w) { return (w && (w.kind === "sentence" || w.kind === "irregular")) ? w.kind : "word"; }
+  function wordSrcDeckId(deck, w) { return (w && w.srcDeckId) || deck.id; }
+  function wordSrcId(w) { return (w && w.srcWordId) || (w ? w.id : ""); }
+  function getCardSrsFor(deck, w) { return getCardSrs(wordSrcDeckId(deck, w), wordSrcId(w)); }
+  function saveCardSrsFor(deck, w, card) { saveCardSrs(wordSrcDeckId(deck, w), wordSrcId(w), card); }
+  function getStatusFor(deck, w) { return getStatusMap(wordSrcDeckId(deck, w))[wordSrcId(w)]; }
+  function setStatusFor(deck, w, st) { setWordStatus(wordSrcDeckId(deck, w), wordSrcId(w), st); }
+  function itemLabel(w) {
+    if (!w) return "";
+    if (w.pos) return w.pos;
+    if (!w.group) return "";
+    let s = w.group;
+    if (w.topic) s += " · " + w.topic;
+    if (w.no) s += " · " + w.no + "번";
+    return s;
+  }
   // 최소 반복 횟수: 기본 2회, 오답마다 +1회, 최대 5회
   function requiredRepsOf(card) {
     const c = normalizeSrs(card);
@@ -1383,10 +1531,12 @@ button {
   // 30일 기준 복습 집계: 새 카드 / 복습 대기 / 장기 숙지
   function deckSrsSummary(deck, now) {
     now = now || Date.now();
-    const map = getSrsMap(deck.id);
+    const maps = {};
     const fresh = [], review = [], mastered = [];
     for (const w of deck.words) {
-      const c = normalizeSrs(map[w.id]);
+      const sid = wordSrcDeckId(deck, w);
+      const map = maps[sid] || (maps[sid] = getSrsMap(sid));
+      const c = normalizeSrs(map[wordSrcId(w)]);
       if (!c.lastStudiedAt || c.status === "new") { fresh.push(w); continue; }
       const due = c.dueAt <= now;
       const stale = (now - c.lastStudiedAt) > SRS_MAX_INTERVAL * DAY_MS;
@@ -1396,11 +1546,16 @@ button {
     return { fresh, review, mastered };
   }
   function sortReviewWords(deck, words) {
-    const map = getSrsMap(deck.id);
+    const maps = {};
+    const cardOf = w => {
+      const sid = wordSrcDeckId(deck, w);
+      const m = maps[sid] || (maps[sid] = getSrsMap(sid));
+      return normalizeSrs(m[wordSrcId(w)]);
+    };
     const now = Date.now();
     return words.slice().sort((a, b) => {
-      const ca = normalizeSrs(map[a.id]);
-      const cb = normalizeSrs(map[b.id]);
+      const ca = cardOf(a);
+      const cb = cardOf(b);
       const da = ca.dueAt <= now ? 0 : 1;
       const db = cb.dueAt <= now ? 0 : 1;
       if (da !== db) return da - db;
@@ -1593,6 +1748,63 @@ button {
     toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
   }
 
+  // === Spelling check: flexible compare (case / spacing / hyphen / sentence punctuation) + character diff ===
+  const SPELL_IGNORE_CH = /[\s\-,.!?;:"“”–—]/;
+  function spellNorm(s) {
+    const str = String(s == null ? "" : s);
+    let out = "";
+    for (let i = 0; i < str.length; i++) {
+      let lc = str[i].toLowerCase();
+      if (lc === "’" || lc === "‘") lc = "'";
+      if (SPELL_IGNORE_CH.test(lc)) continue;
+      out += lc;
+    }
+    return out;
+  }
+  function spellDiffHtml(userRaw, answerRaw) {
+    const strA = String(answerRaw == null ? "" : answerRaw);
+    const strB = String(userRaw == null ? "" : userRaw);
+    const tok = str => {
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let lc = str[i].toLowerCase();
+        if (lc === "’" || lc === "‘") lc = "'";
+        if (SPELL_IGNORE_CH.test(lc)) continue;
+        out.push({ ch: lc, idx: i });
+      }
+      return out;
+    };
+    const A = tok(strA), B = tok(strB);
+    const n = A.length, m = B.length;
+    const dp = [];
+    for (let i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = A[i].ch === B[j].ch ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const ansMark = {}, userMark = {};
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (A[i].ch === B[j].ch) { ansMark[A[i].idx] = "eq"; userMark[B[j].idx] = "eq"; i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { ansMark[A[i].idx] = "fix"; i++; }
+      else { userMark[B[j].idx] = "bad"; j++; }
+    }
+    while (i < n) { ansMark[A[i].idx] = "fix"; i++; }
+    while (j < m) { userMark[B[j].idx] = "bad"; j++; }
+    const render = (str, marks) => {
+      let out = "";
+      for (let k = 0; k < str.length; k++) {
+        const ch = esc(str[k]);
+        if (marks[k] === "fix") out += `<span class="spell-fix">${ch}</span>`;
+        else if (marks[k] === "bad") out += `<span class="spell-bad">${ch}</span>`;
+        else out += ch;
+      }
+      return out;
+    };
+    return { answerHtml: render(strA, ansMark), userHtml: render(strB, userMark) };
+  }
+
   function parseBulkWords(raw) {
     const lines = String(raw || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const out = [];
@@ -1653,7 +1865,7 @@ button {
       srs,
       bestMatch,
       globalStats: getGlobalStats(),
-      settings: { speechRate: state.speechRate, speechVoiceKey: state.speechVoiceKey, scope: state.scope }
+      settings: { speechRate: state.speechRate, speechVoiceKey: state.speechVoiceKey, scope: state.scope, dayMode: state.dayMode }
     };
   }
   function exportBackup() {
@@ -1694,17 +1906,33 @@ button {
         const word = String(w.word == null ? "" : w.word).trim();
         const meaning = String(w.meaning == null ? "" : w.meaning).trim();
         if (!word || !meaning) return;
-        words.push({
+        const outW = {
           id: String(w.id || `iw_${i}_${j}`),
           word,
           meaning,
           pos: String(w.pos || ""),
           def: String(w.def || ""),
           example: String(w.example || "")
-        });
+        };
+        // 모나쉬(시리즈 Day) 메타 — 없으면 예전 백업 그대로 동작
+        if (w.kind === "word" || w.kind === "sentence" || w.kind === "irregular") outW.kind = w.kind;
+        if (typeof w.group === "string" && w.group) outW.group = w.group.slice(0, 40);
+        if (typeof w.topic === "string" && w.topic) outW.topic = w.topic.slice(0, 40);
+        if (typeof w.base === "string" && w.base) outW.base = w.base.slice(0, 40);
+        if (typeof w.past === "string" && w.past) outW.past = w.past.slice(0, 40);
+        if (typeof w.pp === "string" && w.pp) outW.pp = w.pp.slice(0, 40);
+        if (isFinite(Number(w.no)) && Number(w.no) > 0) outW.no = Math.floor(Number(w.no));
+        words.push(outW);
       });
       if (!words.length) return;
-      cleanDecks.push({ id, name: String(d.name || "불러온 단어장").slice(0, 80), words });
+      const outDeck = { id, name: String(d.name || "불러온 단어장").slice(0, 80), words };
+      if (typeof d.series === "string" && d.series) outDeck.series = d.series.slice(0, 40);
+      if (typeof d.seriesName === "string" && d.seriesName) outDeck.seriesName = d.seriesName.slice(0, 60);
+      if (typeof d.book === "string" && d.book) outDeck.book = d.book.slice(0, 80);
+      if (typeof d.pages === "string" && d.pages) outDeck.pages = d.pages.slice(0, 20);
+      if (isFinite(Number(d.day)) && Number(d.day) > 0) outDeck.day = Math.floor(Number(d.day));
+      if (d.area === "word" || d.area === "sentence" || d.area === "irregular") outDeck.area = d.area;
+      cleanDecks.push(outDeck);
     });
     if (!cleanDecks.length) return null;
 
@@ -1762,6 +1990,7 @@ button {
       if (isFinite(r) && r >= 0.5 && r <= 1.5) settings.speechRate = r;
       if (typeof data.settings.speechVoiceKey === "string") settings.speechVoiceKey = data.settings.speechVoiceKey.slice(0, 200);
       if (data.settings.scope === "new" || data.settings.scope === "review") settings.scope = data.settings.scope;
+      if (data.settings.dayMode === "single" || data.settings.dayMode === "cumulative") settings.dayMode = data.settings.dayMode;
     }
     return { decks: cleanDecks, status, srs, bestMatch, globalStats, settings };
   }
@@ -1818,8 +2047,11 @@ button {
       }
       if (imp.settings.scope === "new" || imp.settings.scope === "review") {
         state.scope = imp.settings.scope;
-        savePrefs();
       }
+      if (imp.settings.dayMode === "single" || imp.settings.dayMode === "cumulative") {
+        state.dayMode = imp.settings.dayMode;
+      }
+      if (imp.settings.scope || imp.settings.dayMode) savePrefs();
     }
     if (!getAllDecks().some(d => d.id === state.deckId)) {
       state.deckId = imp.decks[0].id;
@@ -1837,6 +2069,7 @@ button {
     mode: null, // null | flash | quiz | match | write | test
     dir: savedPrefs.dir === "ko-en" ? "ko-en" : "en-ko", // en-ko | ko-en
     scope: savedPrefs.scope === "new" ? "new" : "review", // new (새 카드만) | review (복습 포함)
+    dayMode: savedPrefs.dayMode === "cumulative" ? "cumulative" : "single", // single (이 Day만) | cumulative (이전 Day 누적)
     shuffleOn: !!savedPrefs.shuffleOn,
     onlyWrong: false,
     notice: null, // null | "no-new" | "all-mastered" | "empty"
@@ -1858,6 +2091,7 @@ button {
     writeVal: "",
     writeHint: false,
     writeCorrect: null,
+    writeDiff: null,
     // match state
     matchTiles: [],
     matchSel: null,
@@ -1877,7 +2111,7 @@ button {
   };
 
   function savePrefs() {
-    safeSet("prefs", { dir: state.dir, shuffleOn: state.shuffleOn, scope: state.scope });
+    safeSet("prefs", { dir: state.dir, shuffleOn: state.shuffleOn, scope: state.scope, dayMode: state.dayMode });
   }
 
   function currentDeck() {
@@ -1888,13 +2122,61 @@ button {
     return found;
   }
 
+  // === Series (Day) support — 예: Monash English "모나쉬 > Day 16 > 단어 / 문장 / 동사 변화" ===
+  // Day 17~20 덱(같은 series + area, day만 다름)을 추가하면 누적 모드가 자동으로 합쳐진다.
+  function seriesArea(deck) {
+    return (deck && (deck.area === "word" || deck.area === "sentence" || deck.area === "irregular")) ? deck.area : "";
+  }
+  function seriesInfo(deck) {
+    if (!deck || !deck.series || typeof deck.day !== "number") return null;
+    const area = seriesArea(deck);
+    const list = getAllDecks().filter(d => d && d.series === deck.series && typeof d.day === "number" && d.day <= deck.day && (area ? seriesArea(d) === area : true));
+    if (!list.some(d => d.id === deck.id)) list.push(deck);
+    list.sort((a, b) => a.day - b.day || String(a.id).localeCompare(String(b.id)));
+    return { list, area, fromDay: 1, toDay: deck.day, total: list.reduce((n, d) => n + d.words.length, 0) };
+  }
+  function areaDeckCount(cur, area, cumulative) {
+    return getAllDecks()
+      .filter(d => d.series === cur.series && seriesArea(d) === area && (cumulative ? d.day <= cur.day : d.day === cur.day))
+      .reduce((n, d) => n + d.words.length, 0);
+  }
+  function buildCumulativeDeck(cur) {
+    const info = seriesInfo(cur);
+    const seen = new Set();
+    const words = [];
+    for (const d of info.list) {
+      for (const w of d.words) {
+        const key = d.id + "|" + w.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        words.push(Object.assign({}, w, { id: key, srcDeckId: d.id, srcWordId: w.id, srcDay: d.day }));
+      }
+    }
+    const from = cur.day > 1 ? "1~" + cur.day : "1";
+    const areaName = AREA_LABELS[seriesArea(cur)] || "";
+    return {
+      id: cur.series + "-cumulative-" + (seriesArea(cur) || "all") + "-" + cur.day,
+      name: (cur.seriesName || cur.series) + " Day " + from + " 누적" + (areaName ? " · " + areaName : ""),
+      series: cur.series, seriesName: cur.seriesName, day: cur.day, area: seriesArea(cur),
+      isCumulative: true, words
+    };
+  }
+  function studyBase() {
+    const cur = currentDeck();
+    const info = seriesInfo(cur);
+    if (info && state.dayMode === "cumulative") return buildCumulativeDeck(cur);
+    return cur;
+  }
+  function studyDeck() {
+    return studyBase();
+  }
+
   // Build the study queue respecting the selected scope:
   //   "new"    → only cards never studied (status === 'new')
   //   "review" → review-due cards first (overdue first), then new cards
   function buildQueue(deck, onlyWrong, scope, forceAll) {
-    const st = getStatusMap(deck.id);
     if (onlyWrong) {
-      let list = deck.words.filter(w => st[w.id] === "wrong");
+      let list = deck.words.filter(w => getStatusFor(deck, w) === "wrong");
       if (!list.length) list = deck.words.slice();
       return state.shuffleOn ? shuffle(list) : list;
     }
@@ -1928,7 +2210,7 @@ button {
 
   function startMode(mode, onlyWrong = false, forceAll = false) {
     stopMatchTimer();
-    const deck = currentDeck();
+    const deck = studyDeck();
     if (!deck.words.length) {
       showToast("먼저 단어를 추가해 주세요!");
       return;
@@ -1943,6 +2225,7 @@ button {
     state.writeVal = "";
     state.writeHint = false;
     state.writeCorrect = null;
+    state.writeDiff = null;
     state.notice = null;
 
     if (mode === "match") {
@@ -1970,11 +2253,16 @@ button {
   }
 
   function prepareOptions() {
-    const deck = currentDeck();
+    const deck = studyDeck();
     const item = state.queue[state.idx];
     if (!item) return;
     const isEnKo = state.dir === "en-ko";
-    const others = shuffle(deck.words.filter(w => w.id !== item.id)).slice(0, 3);
+    const kind = kindOf(item);
+    const rest = deck.words.filter(w => w.id !== item.id);
+    // 같은 영역(같은 덱)에서만 보기를 만든다 (동사 변화 ↔ 동사 변화, 문장 ↔ 문장)
+    const same = rest.filter(w => kindOf(w) === kind);
+    let others = shuffle(same).slice(0, 3);
+    if (!others.length) others = shuffle(rest).slice(0, 3);
     const pool = shuffle([item, ...others]);
     state.options = pool.map(w => ({
       id: w.id,
@@ -1983,14 +2271,14 @@ button {
   }
 
   function initMatch(deck, onlyWrong) {
-    const st = getStatusMap(deck.id);
-    let src = onlyWrong ? deck.words.filter(w => st[w.id] === "wrong") : deck.words.slice();
+    let src = onlyWrong ? deck.words.filter(w => getStatusFor(deck, w) === "wrong") : deck.words.slice();
     if (!src.length) src = deck.words.slice();
     src = shuffle(src).slice(0, 6);
     const tiles = [];
     src.forEach(w => {
-      tiles.push({ tid: "e_" + w.id, wid: w.id, lang: "en", text: w.word, matched: false });
-      tiles.push({ tid: "k_" + w.id, wid: w.id, lang: "ko", text: w.meaning, matched: false });
+      const meta = { wid: w.id, srcDeckId: wordSrcDeckId(deck, w), srcWordId: wordSrcId(w) };
+      tiles.push(Object.assign({ tid: "e_" + w.id, lang: "en", text: w.word, matched: false }, meta));
+      tiles.push(Object.assign({ tid: "k_" + w.id, lang: "ko", text: w.meaning, matched: false }, meta));
     });
     state.matchTiles = shuffle(tiles);
     state.matchSel = null;
@@ -2072,8 +2360,40 @@ button {
     `;
   }
 
+  function renderSeriesControls() {
+    const cur = currentDeck();
+    const info = seriesInfo(cur);
+    if (!info) return "";
+    const cum = state.dayMode === "cumulative";
+    const range = cur.day > 1 ? "1~" + cur.day : "1";
+    const daysNote = info.list.length <= 1
+      ? `지금 등록된 Day는 Day ${cur.day}뿐이에요. 다음 Day를 추가하면 이전 Day와 자동으로 합쳐져요.`
+      : info.list.map(d => `Day ${d.day} ${d.words.length}개`).join(" · ");
+    return `
+      <div class="series-block">
+        <div class="seg-control seg-wrap" role="group" aria-label="Day 공부 범위">
+          <button class="seg-btn ${cum ? "" : "on"}" data-set-daymode="single">이 Day만 (${cur.words.length})</button>
+          <button class="seg-btn ${cum ? "on" : ""}" data-set-daymode="cumulative">이전 Day 누적 (Day ${range})</button>
+        </div>
+        <p class="helper-note">${esc(daysNote)}${cum ? ` · 지금 범위 ${info.total}개` : ""}</p>
+      </div>
+    `;
+  }
+  function renderAreaControls(cur) {
+    if (!cur || !cur.series || typeof cur.day !== "number") return "";
+    const curArea = seriesArea(cur);
+    if (!curArea) return "";
+    const dayDecks = getAllDecks().filter(d => d.series === cur.series && d.day === cur.day && seriesArea(d));
+    const areas = ["word", "sentence", "irregular"].filter(a => dayDecks.some(d => seriesArea(d) === a));
+    if (!areas.length) return "";
+    const cum = state.dayMode === "cumulative";
+    const btn = a => `<button class="seg-btn ${curArea === a ? "on" : ""}" data-pick-area="${a}">${AREA_LABELS[a]} (${areaDeckCount(cur, a, cum)})</button>`;
+    return `<div class="toolbar-row area-row"><div class="seg-control seg-wrap" role="group" aria-label="영역 선택">${areas.map(btn).join("")}</div></div>`;
+  }
   function renderStudyControls() {
     return `
+      ${renderSeriesControls()}
+      ${renderAreaControls(currentDeck())}
       <div class="toolbar-row" style="margin-bottom:10px;">
         <div class="seg-control" role="group" aria-label="카드 방향">
           <button class="seg-btn ${state.dir === "en-ko" ? "on" : ""}" data-set-dir="en-ko">영 → 한</button>
@@ -2088,17 +2408,19 @@ button {
   }
 
   function renderHome() {
-    const deck = currentDeck();
-    const st = getStatusMap(deck.id);
-    const wrong = deck.words.filter(w => st[w.id] === "wrong").length;
+    const base = studyBase();
+    const deck = studyDeck();
+    const wrong = deck.words.filter(w => getStatusFor(deck, w) === "wrong").length;
     const sum = deckSrsSummary(deck);
     const freshN = sum.fresh.length, reviewN = sum.review.length, masteredN = sum.mastered.length;
     const pct = deck.words.length ? Math.round((masteredN / deck.words.length) * 100) : 0;
     const gs = getGlobalStats();
-    const best = safeGet("bestMatch:" + deck.id, null);
+    const best = deck.isCumulative ? null : safeGet("bestMatch:" + deck.id, null);
     const now = Date.now();
-    const srsMap = getSrsMap(deck.id);
-    const dueNow = sum.review.filter(w => normalizeSrs(srsMap[w.id]).dueAt <= now).length;
+    const dueNow = sum.review.filter(w => getCardSrsFor(deck, w).dueAt <= now).length;
+    const cur = currentDeck();
+    const curArea = seriesArea(cur);
+    const crumb = curArea ? `${cur.seriesName || cur.series} › Day ${cur.day} › ${AREA_LABELS[curArea]}` : "";
 
     app.innerHTML = `
       <div class="topbar">
@@ -2114,6 +2436,7 @@ button {
       <div class="hero-summary">
         <div class="hero-top">
           <div>
+            ${crumb ? `<div class="hero-crumb">${esc(crumb)}</div>` : ""}
             <div class="hero-deck-name">${esc(deck.name)}</div>
             <div class="hero-meta">전체 ${deck.words.length}개 · 장기 숙지 ${masteredN}${best ? ` · 짝맞추기 최고 ${formatSec(best)}` : ""}</div>
           </div>
@@ -2122,6 +2445,9 @@ button {
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="srs-summary in-hero">30일 복습 현황: 새 ${freshN} · 복습 대기 ${reviewN} · 장기 숙지 ${masteredN}</div>
       </div>
+
+      ${renderSeriesControls()}
+      ${renderAreaControls(cur)}
 
       ${dueNow > 0 ? `
         <div class="review-banner" style="background:var(--amber-soft);border-color:rgba(240,154,18,0.3);color:var(--amber);">
@@ -2197,7 +2523,7 @@ button {
   }
 
   function renderNotice(title) {
-    const deck = currentDeck();
+    const deck = studyDeck();
     const kind = state.notice;
     const sum = deckSrsSummary(deck);
     let head, body, btns;
@@ -2232,7 +2558,7 @@ button {
   }
 
   function renderFlash() {
-    const deck = currentDeck();
+    const deck = studyDeck();
     const fc = state.fc || { total: state.queue.length, completed: 0, passes: {}, again: {} };
     if (state.notice) {
       renderNotice("플래시카드");
@@ -2247,7 +2573,7 @@ button {
     const isEnKo = state.dir === "en-ko";
     const frontText = isEnKo ? item.word : item.meaning;
     const pct = fc.total ? Math.round((fc.completed / fc.total) * 100) : 0;
-    const cardSrs = getCardSrs(deck.id, item.id);
+    const cardSrs = getCardSrsFor(deck, item);
     const passes = fc.passes[item.id] || 0;
     const required = requiredRepsOf(cardSrs);
     const againCount = fc.again[item.id] || 0;
@@ -2272,18 +2598,18 @@ button {
           <div class="card-face card-front">
             <div class="face-top">
               <span class="face-top-left">
-                <span class="pos-badge">${esc(item.pos || (isEnKo ? "단어" : "뜻"))}</span>
+                <span class="pos-badge">${esc(itemLabel(item) || (isEnKo ? "단어" : "뜻"))}</span>
                 <span class="rep-badge ${againCount > 0 ? "retry" : ""}">${esc(repLabel)}</span>
               </span>
               ${isEnKo ? `<button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>` : `<span></span>`}
             </div>
-            <div class="face-word">${esc(frontText)}</div>
+            <div class="face-word${String(frontText).length > 28 ? " long" : ""}">${esc(frontText)}</div>
             <div class="tap-hint">카드를 탭하면 뒷면과 평가 버튼이 보여요</div>
           </div>
           <div class="card-face card-back">
             <div class="face-top">
               <span class="face-top-left">
-                <span class="pos-badge">${esc(item.pos || "정답")}</span>
+                <span class="pos-badge">${esc(itemLabel(item) || "정답")}</span>
                 <span class="rep-badge ${againCount > 0 ? "retry" : ""}">${esc(repLabel)}</span>
               </span>
               <button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>
@@ -2314,7 +2640,7 @@ button {
   }
 
   function renderQuiz(isMixed) {
-    const deck = currentDeck();
+    const deck = studyDeck();
     if (state.notice) {
       renderNotice(isMixed ? "실전 테스트" : "4지선다 퀴즈");
       return;
@@ -2327,6 +2653,10 @@ button {
     const item = state.queue[state.idx];
     const isEnKo = state.dir === "en-ko";
     const pct = Math.round(((state.idx) / state.queue.length) * 100);
+    const qKind = kindOf(item);
+    let qSub = isEnKo ? "알맞은 한글 뜻을 골라 주세요" : "알맞은 영단어를 골라 주세요";
+    if (qKind === "sentence") qSub = isEnKo ? "알맞은 우리말 해석을 골라 주세요" : "알맞은 영어 문장을 골라 주세요";
+    else if (qKind === "irregular") qSub = isEnKo ? "알맞은 뜻을 골라 주세요" : "알맞은 3단 변화를 골라 주세요";
 
     app.innerHTML = `
       <div class="study-bar">
@@ -2339,13 +2669,13 @@ button {
 
       <div class="q-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="pos-badge">${esc(item.pos || "단어")}</span>
+          <span class="pos-badge">${esc(itemLabel(item) || "단어")}</span>
           ${isEnKo || state.answered
             ? `<button class="speak-btn" data-speak="${esc(item.word)}" aria-label="발음 듣기"><svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg></button>`
             : `<span style="width:44px;height:44px;"></span>`}
         </div>
-        <div class="q-word">${esc(isEnKo ? item.word : item.meaning)}</div>
-        <div class="q-sub">${isEnKo ? "알맞은 한글 뜻을 골라 주세요" : "알맞은 영단어를 골라 주세요"}</div>
+        <div class="q-word${String(isEnKo ? item.word : item.meaning).length > 28 ? " long" : ""}">${esc(isEnKo ? item.word : item.meaning)}</div>
+        <div class="q-sub">${qSub}</div>
       </div>
 
       <div class="options">
@@ -2366,9 +2696,9 @@ button {
 
       ${state.answered ? `
         ${state.selectedOpt === item.id ? `
-          <div class="feedback-box ok" style="text-align:center;">정답! 🎉 다음 복습: ${getCardSrs(deck.id, item.id).intervalDays}일 후</div>
+          <div class="feedback-box ok" style="text-align:center;">정답! 🎉 다음 복습: ${getCardSrsFor(deck, item).intervalDays}일 후</div>
         ` : `
-          <div class="feedback-box no" style="text-align:center;">오답! 정답은 “${esc(item.word)} — ${esc(item.meaning)}”<span class="rep-note">반복 횟수 +1 (이제 ${requiredRepsOf(getCardSrs(deck.id, item.id))}회 반복 · 복습 큐 추가)</span></div>
+          <div class="feedback-box no" style="text-align:center;">오답! 정답은 “${esc(item.word)} — ${esc(item.meaning)}”<span class="rep-note">반복 횟수 +1 (이제 ${requiredRepsOf(getCardSrsFor(deck, item))}회 반복 · 복습 큐 추가)</span></div>
         `}
         ${item.example ? `<div class="helper-note" style="margin-bottom:12px;text-align:center;">ex) ${esc(item.example)}</div>` : ""}
         <button class="btn-lg btn-primary" data-next-q>다음 문제</button>
@@ -2377,7 +2707,7 @@ button {
   }
 
   function renderWrite() {
-    const deck = currentDeck();
+    const deck = studyDeck();
     if (state.notice) {
       renderNotice("스펠링 쓰기");
       return;
@@ -2390,6 +2720,13 @@ button {
     const item = state.queue[state.idx];
     const pct = Math.round(((state.idx) / state.queue.length) * 100);
     const hint = item.word.slice(0, Math.min(2, item.word.length)) + "… (" + item.word.length + "자)";
+    const wKind = kindOf(item);
+    const kindTip = wKind === "irregular"
+      ? `<div class="q-sub" style="margin-top:6px;">현재 - 과거 - 과거분사 순서로 3단 변화를 입력 (예: go - went - gone)</div>`
+      : wKind === "sentence"
+        ? `<div class="q-sub" style="margin-top:6px;">영어 문장을 입력 · 대소문자·띄어쓰기·문장부호는 유연하게 채점</div>`
+        : "";
+    const diff = state.writeDiff || (state.answered && state.writeVal ? spellDiffHtml(state.writeVal, item.word) : null);
 
     app.innerHTML = `
       <div class="study-bar">
@@ -2401,9 +2738,10 @@ button {
       ${renderStudyControls()}
 
       <div class="q-card">
-        <span class="pos-badge">${esc(item.pos || "영단어 입력")}</span>
-        <div class="q-word">${esc(item.meaning)}</div>
+        <span class="pos-badge">${esc(itemLabel(item) || "영단어 입력")}</span>
+        <div class="q-word${String(item.meaning).length > 28 ? " long" : ""}">${esc(item.meaning)}</div>
         ${item.def ? `<div class="q-sub">${esc(item.def)}</div>` : ""}
+        ${kindTip}
         ${state.writeHint ? `<div class="q-sub" style="margin-top:8px;color:var(--amber);font-weight:700;">힌트: ${esc(hint)}</div>` : ""}
       </div>
 
@@ -2420,10 +2758,16 @@ button {
 
         ${state.answered ? `
           <div class="feedback-box ${state.writeCorrect ? "ok" : "no"}">
-            ${state.writeCorrect ? `정답이에요! 🎉 다음 복습: ${getCardSrs(deck.id, item.id).intervalDays}일 후` : `아쉬워요! 정답: ${esc(item.word)}<span class="rep-note">반복 횟수 +1 (이제 ${requiredRepsOf(getCardSrs(deck.id, item.id))}회 반복 · 복습 큐 추가)</span>`}
+            ${state.writeCorrect ? `정답이에요! 🎉 다음 복습: ${getCardSrsFor(deck, item).intervalDays}일 후` : `아쉬워요! 내 답과 정답을 비교해 보세요.
+              <div class="spell-diff">
+                <div class="spell-line"><span class="spell-lbl">내 답</span><span class="spell-str">${diff ? diff.userHtml : esc(state.writeVal)}</span></div>
+                <div class="spell-line"><span class="spell-lbl">정답</span><span class="spell-str">${diff ? diff.answerHtml : esc(item.word)}</span></div>
+              </div>
+              <span class="rep-note">반복 횟수 +1 (이제 ${requiredRepsOf(getCardSrsFor(deck, item))}회 반복 · 복습 큐 추가)</span>`}
           </div>
           <button type="button" class="btn-lg btn-primary" data-next-q>다음 문제</button>
         ` : `
+          <p class="helper-note" style="margin:-2px 0 10px;">대소문자·띄어쓰기는 달라도 정답으로 인정해요.</p>
           <div class="fc-actions">
             <button type="button" class="btn-lg btn-soft" data-show-hint>힌트 보기</button>
             <button type="submit" class="btn-lg btn-primary">정답 확인</button>
@@ -2442,11 +2786,11 @@ button {
   }
 
   function renderMatch() {
-    const deck = currentDeck();
+    const deck = studyDeck();
     if (state.matchDone >= state.matchTotal) {
       stopMatchTimer();
-      const best = safeGet("bestMatch:" + deck.id, null);
-      const isNewBest = best === null || state.matchElapsed < best;
+      const best = deck.isCumulative ? null : safeGet("bestMatch:" + deck.id, null);
+      const isNewBest = !deck.isCumulative && (best === null || state.matchElapsed < best);
       if (isNewBest) safeSet("bestMatch:" + deck.id, Number(state.matchElapsed.toFixed(1)));
       finishSession();
       app.innerHTML = `
@@ -2480,7 +2824,7 @@ button {
       </div>
       <div class="match-grid">
         ${state.matchTiles.map(t => `
-          <button class="match-tile ${t.matched ? "matched" : ""} ${state.matchSel === t.tid ? "selected" : ""}" data-tile="${esc(t.tid)}">
+          <button class="match-tile ${t.matched ? "matched" : ""} ${state.matchSel === t.tid ? "selected" : ""} ${String(t.text).length > 20 ? "long" : ""}" data-tile="${esc(t.tid)}">
             ${esc(t.text)}
           </button>
         `).join("")}
@@ -2582,7 +2926,7 @@ button {
         ${deck.words.map(w => `
           <div class="word-row">
             <div>
-              <div class="w-main">${esc(w.word)} <span style="font-size:12px;color:var(--muted);font-weight:600;">${esc(w.pos || "")}</span></div>
+              <div class="w-main">${esc(w.word)} <span style="font-size:12px;color:var(--muted);font-weight:600;">${esc(itemLabel(w))}</span></div>
               <div class="w-mean">${esc(w.meaning)}</div>
               ${w.example ? `<div class="w-meta">ex) ${esc(w.example)}</div>` : ""}
             </div>
@@ -2774,6 +3118,29 @@ button {
       return;
     }
 
+    const setDayModeBtn = e.target.closest("[data-set-daymode]");
+    if (setDayModeBtn) {
+      state.dayMode = setDayModeBtn.dataset.setDaymode === "cumulative" ? "cumulative" : "single";
+      savePrefs();
+      if (state.mode) startMode(state.mode, state.onlyWrong, false);
+      else render();
+      return;
+    }
+
+    const pickAreaBtn = e.target.closest("[data-pick-area]");
+    if (pickAreaBtn) {
+      const a = pickAreaBtn.dataset.pickArea;
+      const cur = currentDeck();
+      const target = getAllDecks().find(d => d.series === cur.series && d.day === cur.day && seriesArea(d) === a);
+      if (target) {
+        state.deckId = target.id;
+        sessionStorage.setItem("active_deck", target.id);
+        if (state.mode) startMode(state.mode, state.onlyWrong, false);
+        else render();
+      }
+      return;
+    }
+
     const setScopeBtn = e.target.closest("[data-set-scope]");
     if (setScopeBtn) {
       state.scope = setScopeBtn.dataset.setScope === "new" ? "new" : "review";
@@ -2838,7 +3205,7 @@ button {
     const gradeBtn = e.target.closest("[data-fc-grade]");
     if (gradeBtn) {
       if (state.notice || !state.queue.length) return;
-      const deck = currentDeck();
+      const deck = studyDeck();
       const item = state.queue[0];
       let grade = gradeBtn.dataset.fcGrade;
       if (grade === "known") grade = "good";
@@ -2847,7 +3214,7 @@ button {
       const now = Date.now();
       const fc = state.fc || (state.fc = { total: state.queue.length, completed: 0, passes: {}, again: {} });
       const wid = item.id;
-      let card = getCardSrs(deck.id, wid);
+      let card = getCardSrsFor(deck, item);
       state.queue.shift();
       if (grade === "again") {
         card = applySrsAgain(card, now);
@@ -2858,16 +3225,16 @@ button {
         fc.passes[wid] = (fc.passes[wid] || 0) + 1;
         bumpGlobalStats(true);
       }
-      saveCardSrs(deck.id, wid, card);
+      saveCardSrsFor(deck, item, card);
       const req = requiredRepsOf(card);
       const passed = grade !== "again" && fc.passes[wid] >= req;
       if (passed) {
         fc.completed += 1;
         const clean = (fc.again[wid] || 0) === 0;
-        setWordStatus(deck.id, wid, clean ? "known" : "wrong");
+        setStatusFor(deck, item, clean ? "known" : "wrong");
         state.results.push({ word: item.word, meaning: item.meaning, ok: clean });
       } else {
-        setWordStatus(deck.id, wid, grade === "again" ? "wrong" : "known");
+        setStatusFor(deck, item, grade === "again" ? "wrong" : "known");
         // 몇 장 뒤(2~3장 뒤)에 자동 재삽입 — requiredReps를 채울 때까지 반복
         const pos = Math.min(state.queue.length, 2 + (Math.random() < 0.5 ? 0 : 1));
         state.queue.splice(pos, 0, item);
@@ -2879,19 +3246,19 @@ button {
 
     const optBtn = e.target.closest("[data-pick-opt]");
     if (optBtn && !state.answered) {
-      const deck = currentDeck();
+      const deck = studyDeck();
       const item = state.queue[state.idx];
       const picked = optBtn.dataset.pickOpt;
       const ok = picked === item.id;
       state.selectedOpt = picked;
       state.answered = true;
-      setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
+      setStatusFor(deck, item, ok ? "known" : "wrong");
       bumpGlobalStats(ok);
       const now = Date.now();
       const card = ok
-        ? applySrsPass(getCardSrs(deck.id, item.id), "good", now)
-        : applySrsAgain(getCardSrs(deck.id, item.id), now);
-      saveCardSrs(deck.id, item.id, card);
+        ? applySrsPass(getCardSrsFor(deck, item), "good", now)
+        : applySrsAgain(getCardSrsFor(deck, item), now);
+      saveCardSrsFor(deck, item, card);
       state.results.push({ word: item.word, meaning: item.meaning, ok });
       if (ok) speak(item.word);
       render();
@@ -2905,6 +3272,7 @@ button {
       state.writeVal = "";
       state.writeHint = false;
       state.writeCorrect = null;
+      state.writeDiff = null;
       if (state.mode === "quiz" || (state.mode === "test" && state.idx % 2 === 0)) {
         prepareOptions();
       }
@@ -2940,7 +3308,7 @@ button {
         tile.matched = true;
         state.matchDone += 1;
         state.matchSel = null;
-        setWordStatus(currentDeck().id, tile.wid, "known");
+        setWordStatus(tile.srcDeckId || currentDeck().id, tile.srcWordId || tile.wid, "known");
         bumpGlobalStats(true);
         render();
       } else {
@@ -3071,20 +3439,21 @@ button {
       if (state.answered) return;
       const val = (document.getElementById("write-input")?.value || "").trim();
       if (!val) return;
-      const deck = currentDeck();
+      const deck = studyDeck();
       const item = state.queue[state.idx];
-      const norm = s => s.toLowerCase().replace(/\s+/g, " ").trim();
-      const ok = norm(val) === norm(item.word);
+      // 대소문자·띄어쓰기·하이픈·문장부호 유연 비교 (스펠링 시험 대비)
+      const ok = spellNorm(val) === spellNorm(item.word);
       state.writeVal = val;
       state.writeCorrect = ok;
+      state.writeDiff = ok ? null : spellDiffHtml(val, item.word);
       state.answered = true;
-      setWordStatus(deck.id, item.id, ok ? "known" : "wrong");
+      setStatusFor(deck, item, ok ? "known" : "wrong");
       bumpGlobalStats(ok);
       const now = Date.now();
       const card = ok
-        ? applySrsPass(getCardSrs(deck.id, item.id), "good", now)
-        : applySrsAgain(getCardSrs(deck.id, item.id), now);
-      saveCardSrs(deck.id, item.id, card);
+        ? applySrsPass(getCardSrsFor(deck, item), "good", now)
+        : applySrsAgain(getCardSrsFor(deck, item), now);
+      saveCardSrsFor(deck, item, card);
       state.results.push({ word: item.word, meaning: item.meaning, ok });
       if (ok) speak(item.word);
       render();
