@@ -933,7 +933,7 @@
       var speakingOrWaiting = snap.state === "speaking" || snap.state === "waiting";
       el.btnPlay.setAttribute("data-state", snap.state);
       el.btnPlay.setAttribute("aria-label", speakingOrWaiting ? "일시정지" : "재생");
-      el.btnPlayLabel.textContent = snap.state === "waiting" ? "따라 말하기" : (snap.state === "speaking" ? "일시정지" : "재생");
+      el.btnPlayLabel.textContent = snap.state === "waiting" ? "대기 중" : (snap.state === "speaking" ? "일시정지" : "재생");
       el.playIcon.innerHTML = speakingOrWaiting ? ICON_PAUSE : ICON_PLAY;
 
       el.btnPrev.disabled = !total || idx <= 0;

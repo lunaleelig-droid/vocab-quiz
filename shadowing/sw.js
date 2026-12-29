@@ -5,7 +5,7 @@
  *
  * Bump CACHE_VERSION after deploying new files so phones pick up the update.
  */
-const CACHE_VERSION = "v1.0.0";
+const CACHE_VERSION = "v1.0.1";
 const CACHE_PREFIX = "someday-shadowing-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 

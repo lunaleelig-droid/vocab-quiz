@@ -297,7 +297,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   color: var(--text);
   box-shadow: var(--shadow-sm);
 }
-.seg-accent button { min-width: 74px; font-size: 14px; }
+.seg-accent button { min-width: 80px; font-size: 13.5px; }
 .seg-accent button.on { color: var(--accent-strong); }
 
 .select {
