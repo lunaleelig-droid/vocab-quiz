@@ -7,7 +7,7 @@
  *
  * After you deploy new files, bump CACHE_VERSION below so phones pick up the update.
  */
-const CACHE_VERSION = "v2.2.0";
+const CACHE_VERSION = "v2.3.0";
 const CACHE_PREFIX = "vocab-quiz-";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
