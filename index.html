@@ -1062,6 +1062,19 @@ button {
 .spell-bad { background: var(--bad); color: #FFF; border-radius: 4px; padding: 0 1px; }
 .spell-fix { background: var(--good); color: #FFF; border-radius: 4px; padding: 0 1px; }
 
+/* === Header refresh button (iOS standalone has no browser reload button) === */
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.refresh-btn {
+  width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1.5px solid var(--border); color: var(--primary);
+  font-size: 21px; font-weight: 800; line-height: 1; box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+.refresh-btn:active { transform: scale(0.93); background: var(--primary-soft); }
+.refresh-btn.spinning span { display: inline-block; animation: vq-spin 0.7s linear; }
+@keyframes vq-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
 /* === Folder hierarchy home (v2.2.0) === */
 .tone-monash { --f-main: #0E9C88; --f-soft: #E2F6F2; --f-line: rgba(14, 156, 136, 0.32); --f-ink: #0A7A6B; }
 .tone-someday { --f-main: #7C4DFF; --f-soft: #F0EAFF; --f-line: rgba(124, 77, 255, 0.32); --f-ink: #5B34C9; }
@@ -2708,6 +2721,41 @@ button {
     `;
   }
 
+  function refreshBtnHtml() {
+    return `<button class="refresh-btn" type="button" data-force-refresh aria-label="새로고침 (최신 버전 확인)" title="새로고침 (최신 버전 확인)"><span aria-hidden="true">↻</span></button>`;
+  }
+
+  // 수동 새로고침: 서비스 워커 업데이트 + 앱 캐시(vocab-quiz-*)만 정리 후 새로고침.
+  // localStorage(학습 기록·SRS·커스텀 덱·설정)는 절대 건드리지 않는다.
+  function forceRefreshApp() {
+    let done = false;
+    const reloadNow = () => {
+      if (done) return;
+      done = true;
+      try { location.reload(); } catch (e) {}
+    };
+    try {
+      if ("serviceWorker" in navigator && navigator.serviceWorker && typeof navigator.serviceWorker.getRegistration === "function") {
+        Promise.resolve(navigator.serviceWorker.getRegistration())
+          .then(reg => (reg && typeof reg.update === "function") ? reg.update() : null)
+          .catch(() => {})
+          .then(() => {
+            if (typeof caches !== "undefined" && caches && typeof caches.keys === "function") {
+              return caches.keys().then(keys => Promise.all(
+                keys.filter(k => String(k).indexOf("vocab-quiz-") === 0).map(k => caches.delete(k))
+              ));
+            }
+            return null;
+          })
+          .catch(() => {})
+          .then(reloadNow, reloadNow);
+      }
+      setTimeout(reloadNow, 1500); // 네트워크가 느려도 새로고침은 진행
+    } catch (e) {
+      reloadNow();
+    }
+  }
+
   function renderFolders() {
     if (state.folderKey) { renderFolderContents(state.folderKey); return; }
     const gs = getGlobalStats();
@@ -2721,7 +2769,10 @@ button {
           <h1>우리집 단어 퀴즈</h1>
           <span class="sub">광고 없음</span>
         </div>
-        <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+        <div class="topbar-actions">
+          <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+          ${refreshBtnHtml()}
+        </div>
       </div>
       <div class="folder-section-head">
         <span>📁 단어장 폴더</span>
@@ -2805,7 +2856,10 @@ button {
           <h1>우리집 단어 퀴즈</h1>
           <span class="sub">광고 없음</span>
         </div>
-        <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+        <div class="topbar-actions">
+          <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+          ${refreshBtnHtml()}
+        </div>
       </div>
 
       <div class="folder-back-row">
@@ -3255,6 +3309,7 @@ button {
           <h1>단어장 관리</h1>
           <span class="sub">총 ${all.length}개</span>
         </div>
+        <div class="topbar-actions">${refreshBtnHtml()}</div>
       </div>
 
       ${renderDeckStrip()}
@@ -3378,7 +3433,10 @@ button {
         <div class="brand">
           <h1>학습 기록</h1>
         </div>
-        <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+        <div class="topbar-actions">
+          <div class="streak-pill">🔥 ${gs.streak || 0}일 연속</div>
+          ${refreshBtnHtml()}
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -3438,6 +3496,13 @@ button {
   });
 
   app.addEventListener("click", e => {
+    const refreshBtn = e.target.closest("[data-force-refresh]");
+    if (refreshBtn) {
+      if (refreshBtn.classList) refreshBtn.classList.add("spinning");
+      forceRefreshApp();
+      return;
+    }
+
     const speakBtn = e.target.closest("[data-speak]");
     if (speakBtn) {
       e.stopPropagation();
